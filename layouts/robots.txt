@@ -1,0 +1,22 @@
+{{- /* Белый список: статика Hugo открыта, всё остальное — динамика Worker'а (досье IP/доменов/AS,
+     DNS, пинг, поиск, /ask). Досье ссылаются друг на друга бесконечным графом, и краулеры
+     выедают по нему дневную квоту запросов Worker'а. Новые разделы попадают сюда сами. */ -}}
+User-agent: *
+Allow: /$
+{{- range site.Home.Pages }}
+{{- if not (hasPrefix .RelPermalink "/_") }}
+Allow: {{ .RelPermalink }}
+{{- end }}
+{{- end }}
+Allow: /css/
+Allow: /fonts/
+Allow: /qr/
+Allow: /proofs/
+Allow: /baza-assets/
+Allow: /favicon.svg
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /sitemap.xml
+Disallow: /
+
+Sitemap: {{ "sitemap.xml" | absURL }}

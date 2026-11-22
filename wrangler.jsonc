@@ -8,7 +8,9 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none",
-    "run_worker_first": ["/", "/help", "/tui", "/tui.sh", "/tui.ps1", "/plugins.json"]
+    // "/" сюда не добавлять: главная отдаётся статикой и не тратит квоту запросов Worker'а.
+    // Гайд для терминала живёт на /help; curl host.pink туда переписывает Transform Rule в Cloudflare.
+    "run_worker_first": ["/help","/tui", "/tui.sh", "/tui.ps1", "/plugins.json"]
   },
   "ratelimits": [
     { "name": "RL_TOOLS", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } },

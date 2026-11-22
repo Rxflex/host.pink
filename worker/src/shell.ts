@@ -28,7 +28,8 @@ async function headFor(env: Env, req: Request, o: PageOpts) {
   return { head, tail: s.tail };
 }
 
-const HTML_HEADERS = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" };
+// noindex: динамические страницы закрыты и в robots.txt, заголовок — для ботов, которые его не читают
+const HTML_HEADERS = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" };
 
 export async function page(env: Env, req: Request, o: PageOpts, body: string) {
   const { head, tail } = await headFor(env, req, o);
