@@ -1,6 +1,7 @@
 // host.pink: статика отдаётся сама, сюда приходит только то, чего нет в ассетах
 import { colorOk, homeGuide, paint } from "./ansi";
 import { askPage } from "./ask";
+import { benchDelete, benchList, benchPage, benchPost } from "./bench";
 import { calcPage } from "./calc";
 import { asnReport, hostReport, ipReport, prefixReport } from "./dossier";
 import { classify, hrefOf, isSpecial } from "./net";
@@ -47,7 +48,16 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
     return handleMcp(req, call, () => mcpPage(env, req));
   }
 
+  // hostpink bench: клиент шлёт отчёт POST'ом, страница /b/<id> публичная
+  if (path === "/bench" && req.method === "POST") return benchPost(env, req, ctx);
+  const bd = path.match(/^\/b\/([a-z0-9]{8})\/delete$/);
+  if (bd && req.method === "POST") return benchDelete(env, req, bd[1]);
+
   if (req.method !== "GET" && req.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
+
+  if (path === "/bench" || path === "/bench/") return benchList(env, req, mode);
+  const bp = path.match(/^\/b\/([a-z0-9]{8})\/?$/);
+  if (bp) return benchPage(env, req, url, mode, bp[1]);
 
   // реестр плагинов hostpink: свежий с GitHub (кэш 5 минут на эдже), при сбое — копия из сборки.
   // Так правка в Rxflex/hostpink-registry доходит до клиентов без пересборки и деплоя сайта,

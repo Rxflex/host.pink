@@ -36,6 +36,7 @@ const helpText = `hostpink — host.pink в терминале
   hostpink registry              список реестров
   hostpink registry add <github.com/owner/repo>   подключить сторонний реестр
   hostpink registry rm <id>      отключить свой реестр
+  hostpink bench                 замерить сервер (CPU, steal, диск, сеть) и опубликовать отчёт
   hostpink update                обновиться
   hostpink version
 
@@ -72,6 +73,8 @@ func cli(args []string) error {
 		fmt.Println("hostpink", version)
 	case "help", "-h", "--help":
 		fmt.Print(helpText)
+	case "bench":
+		return benchCmd(args[1:])
 	case "update":
 		msg, err := selfUpdate(len(args) > 1 && args[1] == "--force")
 		if err != nil {
