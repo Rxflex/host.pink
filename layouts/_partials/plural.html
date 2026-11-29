@@ -1,0 +1,3 @@
+{{- /* русская множественная форма: dict "n" число "f" (slice один два пять) */ -}}
+{{- $n := .n }}{{ $m10 := mod $n 10 }}{{ $m100 := mod $n 100 -}}
+{{- if and (eq $m10 1) (ne $m100 11) }}{{ index .f 0 }}{{ else if and (ge $m10 2) (le $m10 4) (or (lt $m100 12) (gt $m100 14)) }}{{ index .f 1 }}{{ else }}{{ index .f 2 }}{{ end -}}
