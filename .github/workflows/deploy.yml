@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 4 * * 1" # по понедельникам подтягиваем свежую BedolagaBD
+    - cron: "17 5 * * *" # каждый день подтягиваем свежую BedolagaBD (PR-ы от tic мержатся вручную)
   workflow_dispatch:
 
 concurrency: deploy
