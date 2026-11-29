@@ -298,3 +298,30 @@ function writeCalendar() {
 }
 
 writeCalendar();
+
+// Чёрный список: data/blacklist.json из BedolagaBD (собирает tic, tools/blacklist.py).
+// Отдаём как есть по /blacklist.json и рисуем страницу /baza/chs/ без JS.
+function writeBlacklist() {
+  const src = join(KB, "data", "blacklist.json");
+  if (!existsSync(src)) return;
+  const bl = JSON.parse(readFileSync(src, "utf8"));
+  mkdirSync(join(ROOT, ".generated", "static"), { recursive: true });
+  writeFileSync(join(ROOT, ".generated", "static", "blacklist.json"), readFileSync(src));
+  const CAT = bl.categories ?? {};
+  const short = { scam: "скам", fake_guarantor: "фейк-гарант", sharing: "шеринг", chargeback: "чарджбек",
+    resale_leaks: "сливы", spam: "спам", threats: "угрозы", bad_service: "плохой сервис", other: "иное", unspecified: "без причины" };
+  const rows = bl.entries.map((e) => ({
+    who: [...e.usernames.map((u) => "@" + u), ...e.ids.map(String)],
+    cats: e.categories.map((k) => ({ k, name: short[k] ?? k, full: CAT[k] ?? k })),
+    n: e.reports.length, first: e.first, last: e.last,
+    reports: e.reports.map((r) => ({ date: r.date, reason: r.reason || (short[r.category] ?? r.category), proof: r.proof })),
+  }));
+  const stat = Object.entries(short).map(([k, name]) => ({ k, name, n: bl.entries.filter((e) => e.categories.includes(k)).length })).filter((x) => x.n);
+  writeFileSync(join(OUT, "chs.md"), JSON.stringify({
+    title: "Чёрный список", layout: "chs", weight: 90, url: "/baza/chs/",
+    lede: `${bl.count} ${plural(bl.count, "запись", "записи", "записей")} из топика «Чёрный список» чата Bedolaga, с ${bl.covers_from}. Обновлено ${bl.updated}.`,
+    notice: bl.notice, source: bl.source, json: "/blacklist.json", stat, rows,
+  }) + "\n");
+  console.log(`import: чёрный список, ${bl.count} записей`);
+}
+writeBlacklist();
