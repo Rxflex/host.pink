@@ -1,0 +1,69 @@
+{{ define "main" }}
+{{- /* Месяц во весь экран. Данные считает scripts/import-bedolaga.mjs (writeCalendar), тут только вёрстка, без JS */ -}}
+{{- $m := .Params.month }}
+<div class="cal-full">
+  {{ partial "side.html" . }}
+  <header class="cal-bar">
+    <h1 class="cal-title"><a href="/baza/hronologiya/">Хронология</a> <span>Календарь</span></h1>
+    <a class="cal-btn" href="{{ $m.last }}">Последний месяц</a>
+    <nav class="cal-arrows" aria-label="Месяцы">
+      {{- with $m.prev }}<a class="cal-btn" href="{{ .url }}" rel="prev" title="{{ .name }}" aria-label="Назад: {{ .name }}">‹</a>{{ else }}<span class="cal-btn" aria-hidden="true">‹</span>{{ end }}
+      {{- with $m.next }}<a class="cal-btn" href="{{ .url }}" rel="next" title="{{ .name }}" aria-label="Вперёд: {{ .name }}">›</a>{{ else }}<span class="cal-btn" aria-hidden="true">›</span>{{ end }}
+    </nav>
+    <details class="cal-pick" name="cal-more">
+      <summary><h2>{{ $m.name }} {{ $m.y }}</h2></summary>
+      <div class="cal-pick-pop">
+        {{- range .Params.picker }}
+        <div class="cal-pick-y"><b>{{ .y }}</b>
+          {{- range .months }}<a href="{{ .url }}"{{ if eq .key $m.key }} aria-current="page"{{ end }} title="{{ .n }} вех">{{ .name }}</a>{{ end }}
+        </div>
+        {{- end }}
+      </div>
+    </details>
+    <span class="cal-sum"><a href="{{ $m.url }}">{{ $m.total }} вех</a>{{ with $m.undated }}, {{ . }} без точной даты{{ end }}</span>
+    <nav class="cal-views" aria-label="Вид">
+      <a href="{{ $m.last }}" aria-current="page">Месяц</a><a href="{{ .Params.god }}">Год</a>
+    </nav>
+  </header>
+
+  <div class="cal-month" role="grid" aria-label="{{ $m.name }} {{ $m.y }}">
+    <div class="cal-head" role="row">
+      {{- range slice "Пн" "Вт" "Ср" "Чт" "Пт" "Сб" "Вс" }}<span role="columnheader">{{ . }}</span>{{ end }}
+    </div>
+    {{- range $m.weeks }}
+    <div class="cal-week" role="row">
+      {{- range . }}
+      {{- if .out }}
+      <div class="cal-day is-out" role="gridcell" aria-hidden="true"><span class="cal-dn">{{ .d }}</span></div>
+      {{- else }}
+      <div class="cal-day{{ if not .n }} is-empty{{ end }}{{ if .today }} is-today{{ end }}" role="gridcell">
+        {{- if .n }}
+        <a class="cal-dn" href="{{ .href }}" title="{{ .label }}: все вехи дня">{{ .d }}</a>
+        <ul class="cal-ev">
+          {{- range .ev }}<li><a class="c-{{ .c }}" href="{{ .href }}" title="{{ .full }}">{{ .t }}</a></li>{{ end }}
+        </ul>
+        {{- if .more }}
+        <details class="cal-more" name="cal-more">
+          <summary>ещё {{ .more }}</summary>
+          <div class="cal-more-pop">
+            <p class="cal-more-h"><a href="{{ .href }}">{{ .label }}</a> <span>{{ .n }}</span></p>
+            <ul class="cal-ev">{{ range .all }}<li><a class="c-{{ .c }}" href="{{ .href }}" title="{{ .t }}">{{ .t }}</a></li>{{ end }}</ul>
+          </div>
+        </details>
+        {{- end }}
+        {{- else }}
+        <span class="cal-dn">{{ .d }}</span>
+        {{- end }}
+      </div>
+      {{- end }}
+      {{- end }}
+    </div>
+    {{- end }}
+  </div>
+
+  <p class="cal-legend">
+    {{- range .Params.cats }}<span class="c-{{ .k }}">{{ .name }}</span>{{ end }}
+    <small>Цвет по ключевым словам, примерно. Клик по вехе откроет её в хронологии с пруфами.</small>
+  </p>
+</div>
+{{ end }}

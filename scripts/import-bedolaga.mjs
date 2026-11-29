@@ -155,28 +155,41 @@ cpSync(join(KB, "assets"), ASSETS_OUT, { recursive: true });
 
 console.log(`import: ${docs.length} документов, ${sectionsSeen.size} разделов → ${relative(ROOT, OUT)}`);
 
-// Первая веха дня получает якорь #d-ГГГГ-ММ-ДД: на него ведут клетки календаря.
+// Якоря для календаря: у каждой вехи #e-<id первого пруфа>, у первой вехи дня ещё #d-ГГГГ-ММ-ДД.
 function dayAnchors(md) {
   const seen = new Set();
-  return md.replace(/^- \*\*(\d{4}-\d{2}-\d{2})\*\*/gm, (m, day) => {
-    if (seen.has(day)) return m;
-    seen.add(day);
-    return `- <span id="d-${day}"></span>**${day}**`;
+  return md.replace(/^- \*\*(\d{4}-\d{2}-\d{2})\*\*(.*)$/gm, (m, day, rest) => {
+    const id = rest.match(/\[id=(\d+)/)?.[1];
+    let pre = id ? `<span id="e-${id}"></span>` : "";
+    if (!seen.has(day)) { seen.add(day); pre = `<span id="d-${day}"></span>` + pre; }
+    return `- ${pre}**${day}**${rest}`;
   });
 }
 
-// Текст вехи без даты, пруфов и разметки — для подсказки на клетке.
+// Текст вехи без даты, пруфов и разметки — для плашек календаря.
 const plainEvent = (line) =>
   line.replace(EVENT, "").replace(/^\s*[—–-]\s*/, "")
     .replace(/\[(?:id=|note_)[^\]]*\](?:\([^)]*\))?/g, "")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
     .replace(/[*`_]/g, "").replace(/[\s,;.]+$/, "").replace(/\s{2,}/g, " ").trim();
 
+// Цвет плашки по теме: грубая эвристика по словам, порядок важен (первое совпадение)
+const CATS = [
+  ["att", "Атаки и взломы", /ddos|взлом|уязвим|утечк|эксплоит|бэкдор|rce\b|скам|фишинг/i],
+  ["blk", "Блокировки", /тспу|бан|блок|ркн|белы[ехй] спис|\bбс\b|шейп|режет|замедл/i],
+  ["rel", "Релизы", /релиз|\bv\d+\.\d+|верси[яи] \d|вышл[аио]? |обновлени/i],
+  ["pay", "Платёжки", /плат[её]ж|касс|мерчант|эквайр|комисси|lava|platega|cispay|anore|auropay|юkassa|ю[кk]асс/i],
+  ["hst", "Хостеры", /хостер|хостинг|\bдц\b|дата-?центр|vps|дедик|timeweb|selectel|hetzner|ovh|aeza|beget/i],
+];
+const catOf = (t) => (CATS.find(([, , re]) => re.test(t)) ?? ["etc"])[0];
+
 const MONTHS_RU = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
 const MONTHS_GEN = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
 const plural = (n, a, b, c) => (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c);
+const pad2 = (n) => String(n).padStart(2, "0");
 
-// Календарь: все вехи раздела 08 по дням. Сетку считаем тут, layouts/kalendar.html только рисует.
+// Календарь: месяц во весь экран (как Google Calendar) + обзор года. Всё считаем тут,
+// layouts/kalendar-month.html и kalendar-god.html только рисуют. Без JS: каждый месяц — своя страница.
 function writeCalendar() {
   const months = [];
   for (const [file] of spec.months) {
@@ -190,45 +203,98 @@ function writeCalendar() {
       if (!e) continue;
       total++;
       if (!e[3]) { undated++; continue; }
-      const d = days.get(+e[3]) ?? { n: 0, first: plainEvent(line) };
-      d.n++;
-      days.set(+e[3], d);
+      const t = plainEvent(line);
+      const id = line.match(/\[id=(\d+)/)?.[1];
+      (days.get(+e[3]) ?? days.set(+e[3], []).get(+e[3])).push({ t, id, c: catOf(t) });
     }
-    months.push({ y, mo, file, days, undated, total });
+    months.push({ y, mo, key: `${y}-${pad2(mo)}`, file, url: urlOf.get(`docs/08-хронология/${file}`), days, undated, total });
   }
-  // яркость по квантилям дней с вехами: половина дней — l1, дальше до 75%, 92% и самые громкие
-  const counts = months.flatMap((x) => [...x.days.values()].map((d) => d.n)).sort((a, b) => a - b);
+  if (!months.length) return;
+  const dir = join(OUT, "hronologiya");
+  const last = months.length - 1;
+  const calUrl = (i) => (i === last ? CAL_URL : `${CAL_URL}${months[i].key}/`);
+  const GOD_URL = `${CAL_URL}god/`;
+  const today = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10); // МСК на момент сборки
+  const total = months.reduce((a, x) => a + x.total, 0);
+
+  // выбор месяца: годы свежими сверху
+  const picker = [...new Set(months.map((x) => x.y))].reverse()
+    .map((y) => ({ y, months: months.map((x, i) => ({ ...x, i })).filter((x) => x.y === y)
+      .map((x) => ({ name: MONTHS_RU[x.mo - 1].slice(0, 3), url: calUrl(x.i), n: x.total, key: x.key })) }));
+
+  const SHOW = 4;
+  months.forEach((x, i) => {
+    const first = new Date(Date.UTC(x.y, x.mo - 1, 1));
+    const ndays = new Date(Date.UTC(x.y, x.mo, 0)).getUTCDate();
+    const offset = (first.getUTCDay() + 6) % 7; // Пн = 0
+    const weeks = [];
+    let week = [];
+    // хвост прошлого месяца серым
+    for (let k = offset; k > 0; k--) week.push({ d: new Date(Date.UTC(x.y, x.mo - 1, 1 - k)).getUTCDate(), out: true });
+    for (let d = 1; d <= ndays; d++) {
+      const iso = `${x.key}-${pad2(d)}`;
+      const ev = x.days.get(d) ?? [];
+      const day = { d, iso, n: ev.length };
+      if (iso === today) day.today = true;
+      if (ev.length) {
+        day.href = `${x.url}#d-${iso}`;
+        day.label = `${d} ${MONTHS_GEN[x.mo - 1]}`;
+        day.ev = ev.slice(0, SHOW).map((e) => ({
+          t: e.t.length > 90 ? e.t.slice(0, 89).trimEnd() + "…" : e.t, full: e.t, c: e.c,
+          href: e.id ? `${x.url}#e-${e.id}` : day.href }));
+        day.all = ev.map((e) => ({ t: e.t, c: e.c, href: e.id ? `${x.url}#e-${e.id}` : day.href }));
+        if (ev.length > SHOW) day.more = ev.length - SHOW;
+      }
+      week.push(day);
+      if (week.length === 7) { weeks.push(week); week = []; }
+    }
+    for (let d = 1; week.length && week.length < 7; d++) week.push({ d, out: true });
+    if (week.length) weeks.push(week);
+
+    const fm = {
+      title: i === last ? "Календарь" : `Календарь: ${MONTHS_RU[x.mo - 1]} ${x.y}`,
+      layout: "kalendar-month", weight: 1,
+      month: { name: MONTHS_RU[x.mo - 1], y: x.y, key: x.key, total: x.total, undated: x.undated, url: x.url,
+        prev: i > 0 ? { url: calUrl(i - 1), name: `${MONTHS_RU[months[i - 1].mo - 1]} ${months[i - 1].y}` } : null,
+        next: i < last ? { url: calUrl(i + 1), name: `${MONTHS_RU[months[i + 1].mo - 1]} ${months[i + 1].y}` } : null,
+        last: calUrl(last), weeks },
+      cats: [...CATS.map(([k, name]) => ({ k, name })), { k: "etc", name: "Прочее" }],
+      picker, god: GOD_URL, total,
+      lede: `Все ${total} ${plural(total, "веха", "вехи", "вех")} хронологии сообщества на календаре. Клик по вехе откроет её с пруфами.`,
+    };
+    if (i === last) writeFileSync(join(dir, "kalendar.md"), JSON.stringify(fm) + "\n");
+    else writeFileSync(join(dir, `kalendar-${x.key}.md`),
+      JSON.stringify({ ...fm, url: calUrl(i), build: { list: "never" } }) + "\n");
+  });
+
+  // обзор года: мини-сетки, яркость по квантилям, топ-10 дней
+  const counts = months.flatMap((x) => [...x.days.values()].map((d) => d.length)).sort((a, b) => a - b);
   const q = (f) => counts[Math.min(counts.length - 1, Math.floor(f * counts.length))] ?? 1;
   const [q1, q2, q3] = [q(0.5), q(0.75), q(0.92)];
   const level = (n) => (!n ? 0 : n < q1 ? 1 : n < q2 ? 2 : n < q3 ? 3 : 4);
   const all = [];
-  const out = months.map(({ y, mo, file, days, undated, total }) => {
-    const url = urlOf.get(`docs/08-хронология/${file}`);
-    const ndays = new Date(Date.UTC(y, mo, 0)).getUTCDate();
-    const offset = (new Date(Date.UTC(y, mo - 1, 1)).getUTCDay() + 6) % 7; // Пн = 0
+  const out = months.map((x, i) => {
+    const ndays = new Date(Date.UTC(x.y, x.mo, 0)).getUTCDate();
+    const offset = (new Date(Date.UTC(x.y, x.mo - 1, 1)).getUTCDay() + 6) % 7;
     const cells = [];
     for (let d = 1; d <= ndays; d++) {
-      const x = days.get(d);
-      const iso = `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-      if (!x) { cells.push({ d }); continue; }
-      const first = x.first.length > 140 ? x.first.slice(0, 139).trimEnd() + "…" : x.first;
-      const href = `${url}#d-${iso}`;
-      const label = `${d} ${MONTHS_GEN[mo - 1]} ${y}`;
-      cells.push({ d, n: x.n, l: level(x.n), href, tip: `${label}: ${x.n} ${plural(x.n, "веха", "вехи", "вех")}. ${first}` });
-      all.push({ iso, n: x.n, href, label, first });
+      const ev = x.days.get(d);
+      const iso = `${x.key}-${pad2(d)}`;
+      if (!ev) { cells.push({ d }); continue; }
+      const f = ev[0].t.length > 140 ? ev[0].t.slice(0, 139).trimEnd() + "…" : ev[0].t;
+      const href = `${x.url}#d-${iso}`;
+      const label = `${d} ${MONTHS_GEN[x.mo - 1]} ${x.y}`;
+      cells.push({ d, n: ev.length, l: level(ev.length), href, tip: `${label}: ${ev.length} ${plural(ev.length, "веха", "вехи", "вех")}. ${f}` });
+      all.push({ iso, n: ev.length, href, label, first: f });
     }
-    return { y, name: MONTHS_RU[mo - 1], url, total, undated, offset, cells };
+    return { y: x.y, name: MONTHS_RU[x.mo - 1], url: calUrl(i), total: x.total, undated: x.undated, offset, cells };
   });
-  const total = out.reduce((a, x) => a + x.total, 0);
   const top = all.sort((a, b) => b.n - a.n || a.iso.localeCompare(b.iso)).slice(0, 10);
-  // свежие годы и месяцы сверху
   const years = [...new Set(out.map((x) => x.y))].reverse().map((y) => ({ y, months: out.filter((x) => x.y === y).reverse() }));
-  const fm = {
-    title: "Календарь", layout: "kalendar", weight: 1, total,
-    lede: `Все ${total} ${plural(total, "веха", "вехи", "вех")} хронологии на сетке по дням. Чем ярче клетка, тем больше в тот день случилось; клик ведёт к вехам дня.`,
-    years, top,
-  };
-  writeFileSync(join(OUT, "hronologiya", "kalendar.md"), JSON.stringify(fm, null, 1) + "\n");
+  writeFileSync(join(dir, "kalendar-god.md"), JSON.stringify({
+    title: "Календарь: все годы", layout: "kalendar-god", url: GOD_URL, build: { list: "never" }, total, month: CAL_URL,
+    lede: `Все ${total} ${plural(total, "веха", "вехи", "вех")} на сетке по дням. Чем ярче клетка, тем больше в тот день случилось.`,
+    years, top }) + "\n");
 }
 
 writeCalendar();
