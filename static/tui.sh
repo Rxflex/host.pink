@@ -31,12 +31,13 @@ else
   die "нужен curl или wget"
 fi
 
-if [ "$(id -u)" = 0 ]; then
-  dest=/usr/local/bin
-else
-  dest="$HOME/.local/bin"
-fi
-mkdir -p "$dest"
+# Ставим в домашний каталог: /usr/local бывает read-only (контейнеры, immutable-образы).
+# Если и дом не пишется, пробуем /usr/local/bin, а в крайнем случае запускаем из временной папки.
+dest=
+for d in "${HOME:-}/.local/bin" /usr/local/bin; do
+  case "$d" in /.local/bin) continue ;; esac
+  if mkdir -p "$d" 2>/dev/null && [ -w "$d" ]; then dest="$d"; break; fi
+done
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
@@ -55,6 +56,13 @@ fi
 dim "SHA-256 совпал: $got"
 
 chmod +x "$tmp/hostpink"
+if [ -z "$dest" ]; then
+  dim "Некуда установить (ни \$HOME, ни /usr/local не пишутся), запускаю один раз из $tmp"
+  if [ -r /dev/tty ] && [ -z "${HOSTPINK_NO_RUN:-}" ]; then
+    "$tmp/hostpink" "$@" </dev/tty
+  fi
+  exit
+fi
 mv "$tmp/hostpink" "$dest/hostpink"
 pink "✓ установлен в $dest/hostpink"
 
