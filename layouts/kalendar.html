@@ -1,0 +1,40 @@
+{{ define "main" }}
+{{- /* Данные считает scripts/import-bedolaga.mjs (writeCalendar), тут только вёрстка */ -}}
+<div class="doc">
+  {{ partial "side.html" . }}
+  <article class="article cal-page" style="grid-column: 2 / -1">
+    {{ partial "crumbs.html" . }}
+    <h1>{{ .Title }}</h1>
+    {{ with .Params.lede }}<p class="lede">{{ . }}</p>{{ end }}
+    <p class="cal-legend" aria-hidden="true">меньше <i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> больше</p>
+
+    {{- with .Params.top }}
+    <h2 id="top">Самые насыщенные дни</h2>
+    <ol class="cal-top">
+      {{- range . }}
+      <li><a href="{{ .href }}"><b>{{ .label }}</b> <span class="cal-n">{{ .n }}</span></a> <span class="cal-first">{{ .first }}</span></li>
+      {{- end }}
+    </ol>
+    {{- end }}
+
+    {{- range .Params.years }}
+    <h2 id="y{{ .y }}">{{ .y }}</h2>
+    <div class="cal-grid">
+      {{- range .months }}{{ $m := . }}
+      <section class="cal-m">
+        <h3><a href="{{ .url }}">{{ .name }}</a> <span class="cal-n">{{ .total }}</span></h3>
+        <div class="cal-days" role="list">
+          {{- range (seq 7) }}<span class="cal-wd" aria-hidden="true">{{ index (slice "Пн" "Вт" "Ср" "Чт" "Пт" "Сб" "Вс") (sub . 1) }}</span>{{ end }}
+          {{- range $i, $c := .cells }}
+          {{- if $c.n }}<a role="listitem" class="l{{ $c.l }}" href="{{ $c.href }}" title="{{ $c.tip }}"{{ if eq $i 0 }} style="grid-column-start:{{ add $m.offset 1 }}"{{ end }}>{{ $c.d }}</a>
+          {{- else }}<span role="listitem"{{ if eq $i 0 }} style="grid-column-start:{{ add $m.offset 1 }}"{{ end }}>{{ $c.d }}</span>{{ end }}
+          {{- end }}
+        </div>
+        {{- with .undated }}<p class="cal-und">ещё {{ . }} без точной даты</p>{{ end }}
+      </section>
+      {{- end }}
+    </div>
+    {{- end }}
+  </article>
+</div>
+{{ end }}
