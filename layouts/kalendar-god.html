@@ -5,6 +5,7 @@
   <article class="article cal-page" style="grid-column: 2 / -1">
     {{ partial "crumbs.html" . }}
     <h1>{{ .Title }}</h1>
+    <nav class="cal-views" aria-label="Вид"><a href="{{ .Params.month }}">Месяц</a><a href="{{ .RelPermalink }}" aria-current="page">Год</a></nav>
     {{ with .Params.lede }}<p class="lede">{{ . }}</p>{{ end }}
     <p class="cal-legend" aria-hidden="true">меньше <i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> больше</p>
 
