@@ -253,7 +253,7 @@ function writeCalendar() {
 
     const fm = {
       title: i === last ? "Календарь" : `Календарь: ${MONTHS_RU[x.mo - 1]} ${x.y}`,
-      layout: "kalendar-month", weight: 1,
+      layout: "kalendar-month", css: "kalendar", weight: 1,
       month: { name: MONTHS_RU[x.mo - 1], y: x.y, key: x.key, total: x.total, undated: x.undated, url: x.url,
         prev: i > 0 ? { url: calUrl(i - 1), name: `${MONTHS_RU[months[i - 1].mo - 1]} ${months[i - 1].y}` } : null,
         next: i < last ? { url: calUrl(i + 1), name: `${MONTHS_RU[months[i + 1].mo - 1]} ${months[i + 1].y}` } : null,
@@ -292,7 +292,7 @@ function writeCalendar() {
   const top = all.sort((a, b) => b.n - a.n || a.iso.localeCompare(b.iso)).slice(0, 10);
   const years = [...new Set(out.map((x) => x.y))].reverse().map((y) => ({ y, months: out.filter((x) => x.y === y).reverse() }));
   writeFileSync(join(dir, "kalendar-god.md"), JSON.stringify({
-    title: "Календарь: все годы", layout: "kalendar-god", url: GOD_URL, build: { list: "never" }, total, month: CAL_URL,
+    title: "Календарь: все годы", layout: "kalendar-god", css: "kalendar", url: GOD_URL, build: { list: "never" }, total, month: CAL_URL,
     lede: `Все ${total} ${plural(total, "веха", "вехи", "вех")} на сетке по дням. Чем ярче клетка, тем больше в тот день случилось.`,
     years, top }) + "\n");
 }
@@ -320,7 +320,7 @@ function writeBlacklist() {
   }));
   const stat = Object.entries(short).map(([k, name]) => ({ k, name, n: bl.entries.filter((e) => e.categories.includes(k)).length })).filter((x) => x.n);
   writeFileSync(join(OUT, "chs.md"), JSON.stringify({
-    title: "Чёрный список", layout: "chs", weight: 90, url: "/baza/chs/",
+    title: "Чёрный список", layout: "chs", css: "chs", weight: 90, url: "/baza/chs/",
     lede: `${bl.count} ${plural(bl.count, "запись", "записи", "записей")} из топика «Чёрный список» чата Bedolaga, с ${bl.covers_from}. Обновлено ${bl.updated}.`,
     notice: bl.notice, source: bl.source, json: "/blacklist.json", stat, rows,
   }) + "\n");
