@@ -222,6 +222,21 @@ function writeCalendar() {
     .map((y) => ({ y, months: months.map((x, i) => ({ ...x, i })).filter((x) => x.y === y)
       .map((x) => ({ name: MONTHS_RU[x.mo - 1].slice(0, 3), url: calUrl(x.i), n: x.total, key: x.key })) }));
 
+  // лента «что случилось» на главной: последние датированные вехи по дням, свежие сверху
+  const dated = months.flatMap((x) => [...x.days].flatMap(([d, ev]) => ev.map((e) => ({ iso: `${x.key}-${pad2(d)}`, d, mo: x.mo, url: x.url, ...e }))))
+    .filter((e) => e.iso <= today)
+    .sort((a, b) => b.iso.localeCompare(a.iso));
+  const weekAgo = new Date(Date.parse(today) - 7 * 864e5).toISOString().slice(0, 10);
+  const groups = [];
+  for (const e of dated.slice(0, 6)) {
+    let g = groups.at(-1);
+    if (g?.iso !== e.iso) groups.push(g = { iso: e.iso, date: `${e.d} ${MONTHS_GEN[e.mo - 1]}`, items: [] });
+    g.items.push({ c: e.c, t: e.t.length > 120 ? e.t.slice(0, 119).trimEnd() + "…" : e.t, href: e.id ? `${e.url}#e-${e.id}` : `${e.url}#d-${e.iso}` });
+  }
+  const shown = new Set(groups.flatMap((g) => g.items.map((i) => i.c)));
+  const latest = { groups, week: dated.filter((e) => e.iso > weekAgo).length,
+    key: [...CATS.map(([k, name]) => ({ k, name })), { k: "etc", name: "Прочее" }].filter((c) => shown.has(c.k)) };
+
   const SHOW = 4;
   months.forEach((x, i) => {
     const first = new Date(Date.UTC(x.y, x.mo - 1, 1));
@@ -262,7 +277,7 @@ function writeCalendar() {
       picker, god: GOD_URL, total,
       lede: `Все ${total} ${plural(total, "веха", "вехи", "вех")} хронологии сообщества на календаре. Клик по вехе откроет её с пруфами.`,
     };
-    if (i === last) writeFileSync(join(dir, "kalendar.md"), JSON.stringify(fm) + "\n");
+    if (i === last) writeFileSync(join(dir, "kalendar.md"), JSON.stringify({ ...fm, latest }) + "\n");
     else writeFileSync(join(dir, `kalendar-${x.key}.md`),
       JSON.stringify({ ...fm, url: calUrl(i), build: { list: "never" } }) + "\n");
   });

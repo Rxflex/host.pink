@@ -1,20 +1,43 @@
 {{ define "main" }}
 <section class="hero">
-  <p class="hero-lead">{{ .Params.lede }}</p>
-  <form class="omni" action="/go" method="get" role="search">
-    <label for="q"><span>host</span><b>.pink</b>/</label>
-    <input id="q" name="q" autofocus accesskey="k" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="1.1.1.1" enterkeyhint="go" aria-describedby="try">
-    <button type="submit">Проверить</button>
-  </form>
-  <ul class="try" id="try">
-    <li>Например:</li>
-    <li><a href="/8.8.8.8">8.8.8.8</a></li>
-    <li><a href="/cloudflare.com">cloudflare.com</a></li>
-    <li><a href="/AS13335">AS13335</a></li>
-    <li><a href="/1.1.1.0/24">1.1.1.0/24</a></li>
-    <li><a href="/ask?q=почему+отвалился+xhttp">почему отвалился xhttp?</a></li>
-  </ul>
-  <p class="here" id="here"><span class="st st-up"></span><a href="/ip">Твой IP, провайдер и AS</a></p>
+  <div class="hero-main">
+    <h1>{{ .Params.h1 }}</h1>
+    <p class="hero-lead">{{ .Params.lede }}</p>
+    {{- $docs := 0 }}{{ with site.GetPage "/baza" }}{{ range .Sections }}{{ $docs = add $docs (len .RegularPages) }}{{ end }}{{ end }}
+    {{- with site.GetPage "/baza/hronologiya/kalendar" }}
+    <p class="hero-stat">За неделю в хронологии <b>{{ .Params.latest.week }} {{ partial "plural.html" (dict "n" .Params.latest.week "f" (slice "новая веха" "новые вехи" "новых вех")) }}</b>, всего {{ lang.FormatNumber 0 .Params.total }} с пруфами. {{ $h := len (where site.RegularPages "Section" "hostery") }}{{ $g := len (where site.RegularPages "Section" "gaidy") -}}
+    В базе {{ $docs }} {{ partial "plural.html" (dict "n" $docs "f" (slice "документ" "документа" "документов")) }}, {{ $h }} {{ partial "plural.html" (dict "n" $h "f" (slice "хостер" "хостера" "хостеров")) }} и {{ $g }} {{ partial "plural.html" (dict "n" $g "f" (slice "гайд" "гайда" "гайдов")) }}.</p>
+    {{- end }}
+    <form class="omni" action="/go" method="get" role="search">
+      <label for="q"><span>host</span><b>.pink</b>/</label>
+      <input id="q" name="q" autofocus accesskey="k" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="1.1.1.1" enterkeyhint="go" aria-describedby="try">
+      <button type="submit">Проверить</button>
+    </form>
+    <ul class="try" id="try">
+      <li>Например:</li>
+      <li><a href="/8.8.8.8">8.8.8.8</a></li>
+      <li><a href="/cloudflare.com">cloudflare.com</a></li>
+      <li><a href="/AS13335">AS13335</a></li>
+      <li><a href="/1.1.1.0/24">1.1.1.0/24</a></li>
+      <li><a href="/ask?q=почему+отвалился+xhttp">почему отвалился xhttp?</a></li>
+    </ul>
+    <p class="here" id="here"><span class="st st-up"></span><a href="/ip">Твой IP, провайдер и AS</a></p>
+  </div>
+  {{- with site.GetPage "/baza/hronologiya/kalendar" }}{{ with .Params.latest }}
+  <aside class="feed" aria-labelledby="h-feed">
+    <h2 id="h-feed">Что случилось</h2>
+    {{- range .groups }}
+    <h3><time datetime="{{ .iso }}">{{ .date }}</time></h3>
+    <ol>
+      {{- range .items }}
+      <li class="c-{{ .c }}"><a href="{{ .href }}">{{ .t }}</a></li>
+      {{- end }}
+    </ol>
+    {{- end }}
+    <ul class="feed-key" aria-label="Цвета">{{ range .key }}<li class="c-{{ .k }}">{{ .name }}</li>{{ end }}</ul>
+    <a class="feed-all" href="/baza/hronologiya/">Вся хронология</a>
+  </aside>
+  {{- end }}{{ end }}
 </section>
 
 <div class="wrap">
