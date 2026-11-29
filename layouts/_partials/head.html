@@ -11,6 +11,8 @@
 <link rel="preload" href="/fonts/golos.woff2" as="font" type="font/woff2" crossorigin>
 {{- $css := resources.Get "css/site.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}">
+{{- with .Params.css }}{{ $extra := resources.Get (printf "css/%s.css" .) | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $extra.RelPermalink }}">{{ end }}
 {{- if ne .Layout "shell" }}
 <link rel="canonical" href="{{ .Permalink }}">
 <meta property="og:title" content="{{ $title }}">

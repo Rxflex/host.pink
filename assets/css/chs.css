@@ -1,0 +1,24 @@
+/* ---------- чёрный список ---------- */
+.chs-note { font-size: .9em; color: var(--ink-2); border-left: 3px solid var(--c5); padding: .4em .8em; }
+.chs-stat { display: flex; flex-wrap: wrap; gap: .4em; }
+.chs-wrap { overflow-x: auto; }
+.chs { width: 100%; border-collapse: collapse; font-size: .92em; }
+.chs th, .chs td { text-align: left; vertical-align: top; padding: .45em .5em; border-bottom: 1px solid var(--rule); }
+.chs-who { min-width: 11em; }
+.chs-who code { display: inline-block; margin: 0 .2em .2em 0; overflow-wrap: anywhere; }
+.chs-rep ul { margin: 0; padding: 0; list-style: none; }
+.chs-rep li + li { margin-top: .25em; }
+.chs-rep time { color: var(--ink-2); font-variant-numeric: tabular-nums; margin-right: .3em; }
+.chs-c { display: inline-block; white-space: nowrap; font-size: .85em; padding: .05em .5em; border-radius: 1em;
+  border: 1px solid var(--c, var(--ink-2)); color: var(--c, var(--ink-2)); }
+.chs-c.c-scam, .chs-c.c-fake_guarantor { --c: var(--c1); }
+.chs-c.c-sharing, .chs-c.c-chargeback { --c: var(--c2); }
+.chs-c.c-resale_leaks { --c: var(--c4); }
+.chs-c.c-threats, .chs-c.c-spam { --c: var(--c5); }
+.chs-c.c-bad_service { --c: var(--c3); }
+@media (max-width: 760px) {
+  .chs thead { display: none; }
+  .chs tr, .chs td { display: block; }
+  .chs td { border: 0; padding: .15em 0; }
+  .chs tr { padding: .6em 0; border-bottom: 1px solid var(--rule); }
+}
