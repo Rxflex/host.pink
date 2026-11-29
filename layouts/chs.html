@@ -1,0 +1,30 @@
+{{ define "main" }}
+{{- /* Данные: scripts/import-bedolaga.mjs (writeBlacklist) из data/blacklist.json BedolagaBD. Без JS: поиск — Ctrl+F */ -}}
+<div class="doc">
+  {{ partial "side.html" . }}
+  <article class="article chs-page" style="grid-column: 2 / -1">
+    {{ partial "crumbs.html" . }}
+    <h1>{{ .Title }}</h1>
+    {{ with .Params.lede }}<p class="lede">{{ . }}</p>{{ end }}
+    <p class="chs-note">{{ .Params.notice }}</p>
+    <p class="chs-links"><a href="{{ .Params.json }}">blacklist.json</a> для ботов и панелей · <a href="{{ .Params.source }}">топик в чате</a> · поиск по нику или id: Ctrl+F</p>
+    <p class="chs-stat">{{ range .Params.stat }}<span class="chs-c c-{{ .k }}">{{ .name }} <b>{{ .n }}</b></span>{{ end }}</p>
+    <div class="chs-wrap">
+    <table class="chs">
+      <thead><tr><th>Кто</th><th>Что</th><th>Жалобы</th></tr></thead>
+      <tbody>
+      {{- range .Params.rows }}
+      <tr>
+        <td class="chs-who">{{ range .who }}<code>{{ . }}</code> {{ end }}</td>
+        <td class="chs-cat">{{ range .cats }}<span class="chs-c c-{{ .k }}" title="{{ .full }}">{{ .name }}</span> {{ end }}</td>
+        <td class="chs-rep">
+          <ul>{{ range .reports }}<li><time>{{ .date }}</time> {{ .reason }} <a href="{{ .proof }}" rel="nofollow">пруф</a></li>{{ end }}</ul>
+        </td>
+      </tr>
+      {{- end }}
+      </tbody>
+    </table>
+    </div>
+  </article>
+</div>
+{{ end }}

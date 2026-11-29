@@ -22,3 +22,7 @@
 /plugins.json
   Content-Type: application/json; charset=utf-8
   Cache-Control: public, max-age=300
+/blacklist.json
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=300
+  Access-Control-Allow-Origin: *
