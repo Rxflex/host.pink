@@ -20,8 +20,8 @@ jobs:
         with:
           submodules: true
 
+      # при любом запуске: иначе push/ручной запуск собирает базу по закреплённому в репо коммиту
       - name: Обновить BedolagaBD и реестр плагинов
-        if: github.event_name == 'schedule'
         run: git submodule update --remote vendor/bedolagabd vendor/hostpink-registry
 
       - uses: actions/setup-node@v4
