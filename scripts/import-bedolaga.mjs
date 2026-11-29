@@ -303,10 +303,12 @@ writeCalendar();
 // Отдаём как есть по /blacklist.json и рисуем страницу /baza/chs/ без JS.
 function writeBlacklist() {
   const src = join(KB, "data", "blacklist.json");
+  const dst = join(ROOT, ".generated", "static", "blacklist.json");
+  rmSync(dst, { force: true }); // без исходника не отдаём старую копию
   if (!existsSync(src)) return;
   const bl = JSON.parse(readFileSync(src, "utf8"));
   mkdirSync(join(ROOT, ".generated", "static"), { recursive: true });
-  writeFileSync(join(ROOT, ".generated", "static", "blacklist.json"), readFileSync(src));
+  writeFileSync(dst, readFileSync(src));
   const CAT = bl.categories ?? {};
   const short = { scam: "скам", fake_guarantor: "фейк-гарант", sharing: "шеринг", chargeback: "чарджбек",
     resale_leaks: "сливы", spam: "спам", threats: "угрозы", bad_service: "плохой сервис", other: "иное", unspecified: "без причины" };
