@@ -182,19 +182,31 @@ func speed(up bool, d time.Duration, tick func(frac, mbps float64)) float64 {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
+			size := int64(50 << 20)
 			for ctx.Err() == nil {
 				var req *http.Request
 				if up {
 					req, _ = http.NewRequestWithContext(ctx, "POST", speedHost+"/__up", &countReader{b: payload, n: &bytes})
 					req.ContentLength = int64(len(payload))
 				} else {
-					req, _ = http.NewRequestWithContext(ctx, "GET", fmt.Sprintf("%s/__down?bytes=%d", speedHost, 50<<20), nil)
+					req, _ = http.NewRequestWithContext(ctx, "GET", fmt.Sprintf("%s/__down?bytes=%d", speedHost, size), nil)
 				}
 				req.Header.Set("User-Agent", userAgent())
 				resp, err := speedHTTP.Do(req)
 				if err != nil {
 					if ctx.Err() == nil {
 						time.Sleep(300 * time.Millisecond)
+					}
+					continue
+				}
+				// Cloudflare после нескольких прогонов с одного IP отвечает 429 на большие куски,
+				// а мелкие ещё отдаёт: дробим запрос, пока не пустят
+				if resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode == http.StatusForbidden {
+					resp.Body.Close()
+					if !up && size > 1<<20 {
+						size /= 4
+					} else if ctx.Err() == nil {
+						time.Sleep(time.Second)
 					}
 					continue
 				}
