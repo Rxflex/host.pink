@@ -131,14 +131,14 @@ kbd { border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: va
 .nav-l { font: 500 .6875rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
 .nav-n { font: 400 .8125rem/1 var(--mono); color: var(--ink); overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 /* заливка снизу с пиксельным краем: шапка, плитки досье, разделы базы */
-:is(.nav, .dstats, .index) a { --f: color-mix(in srgb, var(--dye) 14%, var(--paper)); position: relative; isolation: isolate; overflow: hidden; }
+:is(.nav, .dos-kpi, .index) a { --f: color-mix(in srgb, var(--dye) 14%, var(--paper)); position: relative; isolation: isolate; overflow: hidden; }
 .nav a { --f: var(--dye); }
-:is(.nav, .dstats, .index) a::before, :is(.nav, .dstats, .index) a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: -1; transition: .32s cubic-bezier(.2,.8,.2,1); }
-:is(.nav, .dstats, .index) a::before { height: 0; background: var(--f); }
-:is(.nav, .dstats, .index) a::after { height: 12px; background: repeating-conic-gradient(var(--f) 0 25%, #0000 0 50%) 0 0/4px 4px; opacity: 0; }
-:is(.nav a:not([aria-current]), .dstats a, .index a):hover::before { height: 100%; }
-:is(.nav a:not([aria-current]), .dstats a, .index a):hover::after { bottom: 100%; opacity: 1; }
-@media (prefers-reduced-motion: reduce) { :is(.nav, .dstats, .index) a::before, :is(.nav, .dstats, .index) a::after { transition: none; } }
+:is(.nav, .dos-kpi, .index) a::before, :is(.nav, .dos-kpi, .index) a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: -1; transition: .32s cubic-bezier(.2,.8,.2,1); }
+:is(.nav, .dos-kpi, .index) a::before { height: 0; background: var(--f); }
+:is(.nav, .dos-kpi, .index) a::after { height: 12px; background: repeating-conic-gradient(var(--f) 0 25%, #0000 0 50%) 0 0/4px 4px; opacity: 0; }
+:is(.nav a:not([aria-current]), .dos-kpi a, .index a):hover::before { height: 100%; }
+:is(.nav a:not([aria-current]), .dos-kpi a, .index a):hover::after { bottom: 100%; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { :is(.nav, .dos-kpi, .index) a::before, :is(.nav, .dos-kpi, .index) a::after { transition: none; } }
 .nav a:not([aria-current]):hover :is(.nav-l, .nav-n) { color: var(--paper); }
 .nav a[aria-current] { background: var(--paper-2); box-shadow: inset 0 3px var(--dye); }
 .nav a[aria-current] .nav-l { color: var(--dye-ink); }
@@ -984,29 +984,9 @@ li.is-old > :first-child, .htl li.is-old span { text-decoration: none; }
 .chroma .line:has(.ln:target) .ln { color: var(--dye-ink); opacity: 1; }
 
 /* ---------- карточки: крупный заголовок и плитки показателей ---------- */
-.hcard > h1 { font-size: clamp(2.5rem, 4.5vw, 4rem); line-height: 1; letter-spacing: -.025em; margin-bottom: .6rem; }
 .meta .fresh { color: var(--up); padding: .05rem .5rem; border: 1px solid color-mix(in srgb, var(--up) 45%, transparent); border-radius: var(--r); }
 .meta .fresh::before { content: "✓ "; }
 @media (max-width: 860px) { .top:has(.menu-btn) > nav { display: none; } }
-
-/* ---------- досье: полоса показателей и оглавление с числами ---------- */
-.hfacts, .dstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 1px; margin: 0 0 1rem; padding: 0; list-style: none; background: var(--rule); border: 1px solid var(--rule); border-radius: var(--r); overflow: hidden; }
-.hfacts { grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); margin-bottom: 1.5rem; }
-.hfacts > div, .dstats a { display: flex; flex-direction: column; gap: .45rem; height: 100%; box-sizing: border-box; padding: .8rem 1rem; background: var(--paper); color: var(--ink); text-decoration: none; font-weight: 600; line-height: 1.35; }
-.hfacts > div > span:first-child, .dstats span { font: 500 .6875rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
-.dstats b { font: 650 1.5rem/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-.dstats b.up { color: var(--up); } .dstats b.down { color: var(--down); }
-/* тот же язык, что у шапки: краска поднимается снизу с пиксельным краем */
-.index a { padding-left: .5rem; padding-right: .5rem; margin: 0 -.5rem; }
-#plyusy, #minusy { scroll-margin-top: 6rem; }
-:is(#plyusy, #minusy):target { animation: flash 1.2s ease-out; }
-
-.dtoc ol { list-style: none; margin: 0; padding: 0; counter-reset: d; }
-.dtoc li { counter-increment: d; }
-.dtoc a { display: grid; grid-template-columns: 1.6rem 1fr auto; align-items: baseline; gap: .4rem; padding: .35rem .2rem .35rem .7rem; }
-.dtoc a::before { content: counter(d, decimal-leading-zero); font: 500 .6875rem/1 var(--mono); color: var(--ink-2); }
-.dtoc b { font: 500 .75rem/1 var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.dtoc a:hover b, .dtoc a:hover::before { color: var(--dye-ink); }
 
 /* ---------- гайды: разделы как шаги с номером-ссылкой ---------- */
 .guide .prose { counter-reset: step; }
@@ -1014,6 +994,67 @@ li.is-old > :first-child, .htl li.is-old span { text-decoration: none; }
 .guide .prose > h2:not([id^="источник"])::before { content: counter(step); flex: none; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; border: 2px solid var(--dye); font: 650 .9375rem/1 var(--mono); color: var(--dye-ink); }
 .guide .prose > h2:target::before { background: var(--dye); color: var(--paper); }
 body:has(.guide) .progress { height: 3px; }
-.dstats b.dt { font-size: 1.0625rem; line-height: 1.5rem; letter-spacing: 0; }
-@media (max-width: 1180px) { .dtoc { display: none; } }
-@media (max-width: 600px) { .dstats, .hfacts { grid-template-columns: 1fr 1fr; } :is(.dstats > li, .hfacts > div):last-child:nth-child(odd) { grid-column: 1 / -1; } }
+
+/* ---------- досье в три колонки: оглавление | разбор и факты | паспорт ---------- */
+.dos { display: grid; grid-template-columns: 12rem minmax(0, 1fr) 19rem; gap: 2.5rem 3rem; max-width: var(--page); margin-inline: auto; padding: 0 var(--gut) 4rem; align-items: start; }
+.dos > .side:not(:popover-open) { display: none; }
+.dos-hero { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.5rem 2rem; padding: 2.5rem 0 2rem; border-bottom: 1px solid var(--rule); }
+.dos-id { flex: 1 1 34rem; min-width: 0; }
+.dos-id .crumbs { font: 400 .75rem/1.4 var(--mono); text-transform: lowercase; }
+.dos-id .crumbs [aria-current] { color: var(--ink); }
+.dos-id h1 { margin: 0 0 .5rem; font-size: clamp(2.5rem, 4.5vw, 4rem); line-height: 1; letter-spacing: -.025em; }
+.dos-id .lede { margin: .4rem 0 0; max-width: 45rem; color: var(--ink); font-size: 1.1875rem; }
+.dos-kpi { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.dos-kpi a { display: flex; flex-direction: column; gap: .35rem; min-width: 7.5rem; padding: .85rem 1.1rem; border: 1px solid var(--rule); border-radius: var(--r); background: var(--paper-2); color: var(--ink); text-decoration: none; }
+.dos-kpi span, .dos-cap { font: 500 .6875rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.dos-kpi b { font-size: 1.25rem; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.dos-kpi small { font-size: .8125rem; font-weight: 400; color: var(--ink-2); }
+.k-up { --k: var(--up); } .k-slow { --k: var(--slow); } .k-down { --k: var(--down); }
+.dos-kpi li:first-child a { min-width: 9.5rem; border-color: var(--k, var(--rule)); background: color-mix(in srgb, var(--k, var(--ink-2)) 8%, var(--paper)); }
+.dos-kpi li:first-child span { color: var(--k, var(--ink-2)); }
+
+.dos-toc { position: sticky; top: 6rem; display: flex; flex-direction: column; font-size: .875rem; }
+.dos-toc .dos-cap { margin: 0; padding: 0 .75rem .6rem; }
+.dos-toc a { display: flex; justify-content: space-between; gap: .5rem; padding: .42rem .75rem; border-left: 2px solid var(--rule); color: var(--ink-2); text-decoration: none; }
+.dos-toc a:hover { border-color: var(--dye); color: var(--ink); background: color-mix(in srgb, var(--dye) 7%, transparent); }
+.dos-toc b { font: 400 .75rem/1.6 var(--mono); }
+.dos-toc .dos-all { margin-top: 1rem; border-left-color: transparent; font-size: .8125rem; }
+
+.dos-main { min-width: 0; max-width: var(--measure); }
+.dos-main > .rv:first-child { margin-top: 0; }
+.dos-for { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.5rem 0; scroll-margin-top: 6rem; }
+.dos-for > div { --k: var(--up); flex: 1 1 15rem; padding: .9rem 1rem; border: 1px solid var(--rule); border-top: 2px solid var(--k); border-radius: var(--r); background: var(--paper-2); }
+.dos-for > .bad { --k: var(--down); }
+.dos-for .dos-cap { margin: 0 0 .5rem; color: var(--k); }
+.dos-for ul { margin: 0; padding-left: 1.1rem; font-size: .9375rem; line-height: 1.5; }
+
+.dos-side { position: sticky; top: 6rem; display: flex; flex-direction: column; gap: 1rem; font-size: .875rem; }
+.dos-box { border: 1px solid var(--rule); border-radius: var(--r); background: var(--paper-2); scroll-margin-top: 6rem; }
+.dos-pad { display: flex; flex-direction: column; gap: .6rem; padding: .9rem 1rem; }
+.dos-box p { margin: 0; line-height: 1.5; }
+.dos-bar { padding: .8rem 1rem; border-bottom: 1px solid var(--rule); }
+.dos-box dl { display: grid; grid-template-columns: 5.5rem 1fr; gap: .6rem .75rem; margin: 0; padding: .8rem 1rem 1rem; }
+.dos-box dt { color: var(--ink-2); }
+.dos-box dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.dos-box .up { color: var(--up); }
+.mono { font-family: var(--mono); font-size: .8125rem; }
+.dos-geo { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; list-style: none; font: 400 .75rem/1 var(--mono); }
+.dos-geo li { padding: .3rem .45rem; border: 1px solid var(--rule); border-radius: var(--r); }
+.dos-st { border-color: var(--k, var(--rule)); background: color-mix(in srgb, var(--k, var(--ink-2)) 6%, var(--paper)); }
+.dos-st .dos-cap { color: var(--k, var(--ink-2)); }
+.dos-box .src { white-space: normal; }
+.dos-side .rail { margin-top: .5rem; }
+:target.dos-box, .dos-for:target { animation: flash 1.2s ease-out; }
+
+@media (max-width: 1180px) {
+  .dos { grid-template-columns: minmax(0, 1fr) 17rem; }
+  .dos-toc { display: none; }
+}
+@media (max-width: 860px) {
+  .dos { display: block; padding-top: 0; }
+  .dos-hero { padding: 1.5rem 0; margin-bottom: 1.5rem; }
+  .dos-kpi { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .dos-kpi a { min-width: 0; height: 100%; box-sizing: border-box; }
+  .dos-side { position: static; margin-top: 2.5rem; }
+  .dos-side .rail { display: none; }
+}
