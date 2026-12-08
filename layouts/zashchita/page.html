@@ -35,21 +35,21 @@
     {{ end }}
 
     <div class="dg-cmp hpc">
-      <div class="good"><p class="dg-cmp-t">Хвалят</p>{{ with $p.pros }}<ul>{{ range . }}<li{{ if eq .check "outdated" }} class="is-old"{{ end }}>{{ .text }} {{ partial "proof.html" . }}{{ partial "check.html" . }}</li>{{ end }}</ul>{{ else }}<p>Ничего конкретного.</p>{{ end }}</div>
-      <div class="bad"><p class="dg-cmp-t">Ругают</p>{{ with $p.cons }}<ul>{{ range . }}<li{{ if eq .check "outdated" }} class="is-old"{{ end }}>{{ .text }} {{ partial "proof.html" . }}{{ partial "check.html" . }}</li>{{ end }}</ul>{{ else }}<p>Ничего конкретного.</p>{{ end }}</div>
+      <div class="good"><p class="dg-cmp-t">Хвалят</p>{{ with $p.pros }}{{ partial "facts.html" (dict "items" . "pre" "plus") }}{{ else }}<p>Ничего конкретного.</p>{{ end }}</div>
+      <div class="bad"><p class="dg-cmp-t">Ругают</p>{{ with $p.cons }}{{ partial "facts.html" (dict "items" . "pre" "minus") }}{{ else }}<p>Ничего конкретного.</p>{{ end }}</div>
     </div>
 
     {{ with $p.prices }}
-    <h2 id="ceny">Цены, которые называли</h2>
-    <ul class="hlist-plain">{{ range . }}<li{{ if eq .check "outdated" }} class="is-old"{{ end }}>{{ .text }} {{ partial "proof.html" . }}{{ partial "check.html" . }}</li>{{ end }}</ul>
+    <h2 id=""><a class="anchor" href="#" aria-hidden="true" tabindex="-1">#</a>Цены, которые называли</h2>
+    {{ partial "facts.html" (dict "items" . "pre" "price") }}
     {{ end }}
 
     {{ with $p.timeline }}
-    <h2 id="hronologiya">Что случалось</h2>
-    <ol class="htl">{{ range . }}<li{{ if eq .check "outdated" }} class="is-old"{{ end }}><time>{{ .date }}</time><span>{{ .text }} {{ partial "proof.html" (dict "proof" .proof "date" "пруф") }}{{ partial "check.html" . }}</span></li>{{ end }}</ol>
+    <h2 id=""><a class="anchor" href="#" aria-hidden="true" tabindex="-1">#</a>Что случалось</h2>
+    {{ partial "timeline.html" (dict "items" .) }}
     {{ end }}
 
-    <h2 id="proverit">Проверить самому</h2>
+    <h2 id=""><a class="anchor" href="#" aria-hidden="true" tabindex="-1">#</a>Проверить самому</h2>
     <nav class="quick">
       {{ with $p.site }}{{ $d := strings.TrimSuffix "/" (strings.TrimPrefix "http://" (strings.TrimPrefix "https://" .)) }}<a href="/check/{{ $d }}">Сайт {{ $d }} из разных стран</a><a href="/{{ $d }}">Досье домена {{ $d }}</a>{{ end }}
       <a href="/baza/set/firewall-ddos/">Firewall и DDoS в базе</a>

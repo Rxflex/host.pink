@@ -1,0 +1,6 @@
+{{- /* Список фактов карточки с якорем на каждый пункт: #plus-2, #price-1. Вызов: partial "facts.html" (dict "items" .pros "pre" "plus") */ -}}
+<ol class="facts">
+{{- range $i, $x := .items }}{{ $id := printf "%s-%d" $.pre (add $i 1) }}
+<li id="{{ $id }}" class="fact{{ if eq $x.check "outdated" }} is-old{{ end }}"><p class="fact-t">{{ $x.text }}</p><p class="fact-m">{{ partial "proof.html" $x }}{{ partial "check.html" $x }}</p><a class="pin" href="#{{ $id }}" aria-label="Ссылка на этот пункт">#</a></li>
+{{- end }}
+</ol>
