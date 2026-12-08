@@ -3,12 +3,13 @@
 {{- $countries := hugo.Data.countries }}
 <div class="doc">
   {{ partial "side.html" . }}
-  <div class="aside"><div class="rail">{{ partial "cat/card.html" (dict "sec" "hostery" "slot" "hosting" "v" "card" "key" .RelPermalink) }}</div></div>
+  <div class="aside">{{ partial "card-toc.html" (dict "d" $h "tail" (slice "proverit" "Проверить самому")) }}<div class="rail">{{ partial "cat/card.html" (dict "sec" "hostery" "slot" "hosting" "v" "card" "key" .RelPermalink) }}</div></div>
   <article class="article hcard">
     <ol class="crumbs" aria-label="Путь"><li><a href="/hostery/">Хостеры</a></li><li>{{ cond (eq $h.group "ru") "Российские" "Зарубежные" }}</li></ol>
     <h1>{{ $h.name }}</h1>
     {{ with $h.aliases }}<p class="haka">Ещё называют: {{ delimit . ", " }}</p>{{ end }}
     <p class="lede">{{ $h.summary }}</p>
+    {{ partial "card-stats.html" $h }}
 
     <div class="hfacts">
       <div><span>Из РФ</span>{{ partial "hoster-status.html" ($h.ru_access.state | default "unknown") }}</div>
@@ -34,8 +35,8 @@
     {{ end }}
 
     <div class="dg-cmp hpc">
-      <div class="good"><p class="dg-cmp-t">Хвалят</p>{{ with $h.pros }}{{ partial "facts.html" (dict "items" . "pre" "plus") }}{{ else }}<p>Ничего конкретного.</p>{{ end }}</div>
-      <div class="bad"><p class="dg-cmp-t">Ругают</p>{{ with $h.cons }}{{ partial "facts.html" (dict "items" . "pre" "minus") }}{{ else }}<p>Ничего конкретного.</p>{{ end }}</div>
+      <div class="good" id="plyusy"><p class="dg-cmp-t">Хвалят</p>{{ with $h.pros }}{{ partial "facts.html" (dict "items" . "pre" "plus") }}{{ else }}<p>Ничего конкретного.</p>{{ end }}</div>
+      <div class="bad" id="minusy"><p class="dg-cmp-t">Ругают</p>{{ with $h.cons }}{{ partial "facts.html" (dict "items" . "pre" "minus") }}{{ else }}<p>Ничего конкретного.</p>{{ end }}</div>
     </div>
 
     {{ with $h.prices }}

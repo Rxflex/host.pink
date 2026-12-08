@@ -1,0 +1,11 @@
+{{- /* Полоса показателей досье: сколько хвалят, ругают, событий и когда последнее. Каждая плитка ведёт к своему разделу. */ -}}
+{{- $d := . }}
+{{- $last := "" }}{{ range $d.timeline }}{{ if gt .date $last }}{{ $last = .date }}{{ end }}{{ end }}
+{{- $fmt := "" }}{{ with $last }}{{ $p := split . "-" }}{{ if eq (len $p) 3 }}{{ $fmt = printf "%s.%s.%s" (index $p 2) (index $p 1) (index $p 0) }}{{ else if eq (len $p) 2 }}{{ $fmt = printf "%s.%s" (index $p 1) (index $p 0) }}{{ end }}{{ end }}
+<ul class="dstats" aria-label="Коротко">
+  <li><a href="#plyusy"><span>Хвалят</span><b class="up">{{ len ($d.pros | default slice) }}</b></a></li>
+  <li><a href="#minusy"><span>Ругают</span><b class="down">{{ len ($d.cons | default slice) }}</b></a></li>
+  {{- with $d.timeline }}<li><a href="#hronologiya"><span>Событий</span><b>{{ len . }}</b></a></li>
+  <li><a href="#{{ $last }}"><span>Последнее</span><b class="dt">{{ $fmt }}</b></a></li>{{ end }}
+  {{- with $d.review }}<li><a href="#razbor"><span>Разбор</span><b class="dt">{{ (time.AsTime .checked).Format "02.01.2006" }}</b></a></li>{{ end }}
+</ul>
