@@ -1,0 +1,158 @@
+{{- /* Досье в три колонки (как bgp.tools): шапка с плитками, слева оглавление, в центре разбор и факты, справа паспорт.
+  Вызов: partial "dossier.html" (dict "page" . "d" $h "sec" "hostery|platezhki|zashchita") */ -}}
+{{- $pg := .page }}{{ $d := .d }}{{ $sec := .sec }}
+{{- $countries := hugo.Data.countries }}
+{{- $cat := hugo.Data.catalog }}
+{{- $c := index (index $cat (index (dict "hostery" "hosters" "platezhki" "payments" "zashchita" "protection") $sec)) $d.id }}
+{{- $dom := "" }}{{ with $d.site }}{{ $dom = strings.TrimSuffix "/" (strings.TrimPrefix "www." (strings.TrimPrefix "http://" (strings.TrimPrefix "https://" .))) }}{{ end }}
+{{- $checked := "" }}{{ with $d.review }}{{ $checked = .checked }}{{ else }}{{ with $d.official }}{{ $checked = .checked }}{{ end }}{{ end }}
+{{- /* состояние для плитки и блока доступности: из РФ у хостеров и защиты, статус у платёжек */ -}}
+{{- $st := $d.ru_access }}{{ if eq $sec "platezhki" }}{{ $st = $d.status }}{{ end }}
+{{- $state := "unknown" }}{{ with $st }}{{ $state = .state | default "unknown" }}{{ end }}
+{{- $tone := index (dict "ok" "up" "partial" "slow" "issues" "slow" "blocked" "down" "dead" "down") $state | default "none" }}
+{{- $stateText := index (dict "ok" "работает" "partial" "частично" "issues" "с проблемами" "blocked" "в блоке" "dead" "не работает") $state | default "нет данных" }}
+{{- $slot := index (dict "hostery" "hosting" "platezhki" "payments" "zashchita" "ddos") $sec }}
+{{- $secName := index (dict "hostery" "Хостеры" "platezhki" "Платёжки" "zashchita" "Защита от DDoS") $sec }}
+{{- $group := "" }}
+{{- if eq $sec "hostery" }}{{ $group = cond (eq $d.group "ru") "Российские" "Зарубежные" }}
+{{- else if eq $sec "platezhki" }}{{ $group = index (dict "white" "Белые" "grey" "Серые" "crypto" "Крипта" "telegram" "Telegram" "other" "Другие") $d.kind | default "Прочие" }}
+{{- else }}{{ $group = index (dict "proxy" "Прокси L7" "network" "Сеть L3/L4" "hosting" "Хостинг с защитой") $d.kind | default "Прочее" }}{{ end }}
+
+<div class="dos">
+  {{ partial "side.html" $pg }}
+  <header class="dos-hero">
+    <div class="dos-id">
+      <ol class="crumbs" aria-label="Путь"><li><a href="/{{ $sec }}/">{{ $secName }}</a></li><li>{{ $group }}</li><li aria-current="page">{{ $d.name }}</li></ol>
+      <h1>{{ $d.name }}</h1>
+      {{ with $d.aliases }}<p class="haka">Ещё называют: {{ delimit . ", " }}</p>{{ end }}
+      {{ if $d.sponsor }}<p class="spon-note">Спонсор host.pink. В карточке только то, что есть в базе сообщества, рекламные обещания сервиса сюда не попадают.</p>{{ end }}
+      <p class="lede">{{ $d.summary }}</p>
+    </div>
+    <ul class="dos-kpi" aria-label="Коротко">
+      <li class="k-{{ $tone }}"><a href="#dostup"><span>{{ cond (eq $sec "platezhki") "Статус" "Из РФ" }}</span><b>{{ $stateText }}</b></a></li>
+      {{- if eq $sec "platezhki" }}
+      {{- with $c }}{{ with .fee }}<li><a href="#komissii"><span>Комиссия от</span><b>{{ . }}%</b></a></li>{{ end }}{{ end }}
+      <li><a href="#pasport"><span>Рекурренты</span><b>{{ with $d.recurring }}{{ if eq .state "yes" }}есть{{ else if eq .state "no" }}нет{{ else }}?{{ end }}{{ else }}?{{ end }}</b></a></li>
+      {{- else }}
+      {{- with $c }}{{ with .price_usd }}<li><a href="#ceny"><span>От</span><b>{{ partial "cat/usd.html" . }}<small> /мес</small></b></a></li>{{ end }}{{ end }}
+      {{- if eq $sec "hostery" }}{{ with $d.countries }}<li><a href="#lokacii"><span>Стран</span><b>{{ len . }}</b></a></li>{{ end }}
+      {{- else }}{{ with $d.levels }}<li><a href="#pasport"><span>Уровни</span><b>{{ delimit . "·" }}</b></a></li>{{ end }}{{ end }}
+      {{- end }}
+      {{- with $checked }}<li><a href="#razbor"><span>Проверено</span><b>{{ (time.AsTime .).Format "02.01" }}</b></a></li>{{ end }}
+    </ul>
+  </header>
+
+  <nav class="dos-toc" aria-label="На странице">
+    <p class="dos-cap">На странице</p>
+    {{- with $d.review }}<a href="#razbor">Разбор</a>{{ end }}
+    {{- if or $d.good_for $d.avoid_for }}<a href="#komu">Кому брать</a>{{ end }}
+    <a href="#plyusy">Хвалят <b>{{ len ($d.pros | default slice) }}</b></a>
+    <a href="#minusy">Ругают <b>{{ len ($d.cons | default slice) }}</b></a>
+    {{- with $d.prices }}<a href="#ceny">Цены <b>{{ len . }}</b></a>{{ end }}
+    {{- with $d.fees }}<a href="#komissii">Комиссии <b>{{ len . }}</b></a>{{ end }}
+    {{- with $d.requirements }}<a href="#podklyuchenie">Подключение <b>{{ len . }}</b></a>{{ end }}
+    {{- with $d.timeline }}<a href="#hronologiya">Хронология <b>{{ len . }}</b></a>{{ end }}
+    {{- with $d.official }}<a href="#sayt">С сайта <b>{{ len (.facts | default slice) }}</b></a>{{ end }}
+    <a href="#{{ cond (eq $sec "platezhki") "dalshe" "proverit" }}">{{ cond (eq $sec "platezhki") "Что почитать" "Проверить самому" }}</a>
+    <a class="dos-all" href="/{{ $sec }}/">← Все {{ lower $secName }}</a>
+  </nav>
+
+  <article class="dos-main hcard">
+    {{ partial "review.html" (dict "r" $d.review) }}
+
+    {{ if or $d.good_for $d.avoid_for }}
+    <div class="dos-for" id="komu">
+      {{ with $d.good_for }}<div class="good"><p class="dos-cap">{{ cond (eq $sec "zashchita") "Ставят перед" "Брать под" }}</p><ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul></div>{{ end }}
+      {{ with $d.avoid_for }}<div class="bad"><p class="dos-cap">{{ cond (eq $sec "zashchita") "Не советуют для" "Не брать под" }}</p><ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul></div>{{ end }}
+    </div>
+    {{ end }}
+    {{ if eq $sec "platezhki" }}{{ if or (and $d.bedolaga $d.bedolaga.note) (and $d.recurring $d.recurring.note) }}
+    <div class="hfor">
+      {{ with $d.bedolaga }}{{ if .note }}<p><b>В боте:</b> {{ .note }} {{ partial "proof.html" . }}</p>{{ end }}{{ end }}
+      {{ with $d.recurring }}{{ if .note }}<p><b>Рекурренты:</b> {{ .note }}{{ with .source }} <a class="src" href="{{ . }}" rel="nofollow noopener" target="_blank">{{ $d.recurring.date | default "источник" }}</a>{{ end }}</p>{{ end }}{{ end }}
+    </div>
+    {{ end }}{{ end }}
+
+    <div class="dg-cmp hpc">
+      <div class="good" id="plyusy"><p class="dg-cmp-t">Хвалят</p>{{ with $d.pros }}{{ partial "facts.html" (dict "items" . "pre" "plus") }}{{ else }}<p>Ничего конкретного.</p>{{ end }}</div>
+      <div class="bad" id="minusy"><p class="dg-cmp-t">Ругают</p>{{ with $d.cons }}{{ partial "facts.html" (dict "items" . "pre" "minus") }}{{ else }}<p>Ничего конкретного.</p>{{ end }}</div>
+    </div>
+
+    {{ with $d.prices }}
+    <h2 id="ceny"><a class="anchor" href="#ceny" aria-hidden="true" tabindex="-1">#</a>Цены, которые называли</h2>
+    {{ partial "facts.html" (dict "items" . "pre" "price") }}
+    {{ end }}
+    {{ with $d.fees }}
+    <h2 id="komissii"><a class="anchor" href="#komissii" aria-hidden="true" tabindex="-1">#</a>Комиссии и выплаты</h2>
+    {{ partial "facts.html" (dict "items" . "pre" "fee") }}
+    {{ end }}
+    {{ with $d.requirements }}
+    <h2 id="podklyuchenie"><a class="anchor" href="#podklyuchenie" aria-hidden="true" tabindex="-1">#</a>Что требуют при подключении</h2>
+    {{ partial "facts.html" (dict "items" . "pre" "req") }}
+    {{ end }}
+
+    {{ with $d.timeline }}
+    <h2 id="hronologiya"><a class="anchor" href="#hronologiya" aria-hidden="true" tabindex="-1">#</a>Хронология</h2>
+    {{ partial "timeline.html" (dict "items" (sort . "date" "desc")) }}
+    {{ end }}
+
+    {{ partial "review.html" (dict "o" $d.official) }}
+
+    {{ if eq $sec "platezhki" }}
+    <h2 id="dalshe"><a class="anchor" href="#dalshe" aria-hidden="true" tabindex="-1">#</a>Что почитать</h2>
+    <nav class="quick">
+      <a href="/baza/platezhki/komissii/">Комиссии всех платёжек</a>
+      <a href="/baza/platezhki/env-vebhuki/">Вебхуки и env в боте</a>
+      <a href="/baza/platezhki/riski-skam/">Риски и скам</a>
+      <a href="/baza/platezhki/yunit-ekonomika/">Юнит-экономика</a>
+    </nav>
+    {{ else }}
+    <h2 id="proverit"><a class="anchor" href="#proverit" aria-hidden="true" tabindex="-1">#</a>Проверить самому</h2>
+    <nav class="quick">
+      {{ range $d.asn }}<a href="/AS{{ . }}">Досье AS{{ . }} и апстримы</a>{{ end }}
+      {{ with $dom }}<a href="/check/{{ . }}">Сайт {{ . }} из разных стран</a>{{ if eq $sec "zashchita" }}<a href="/{{ . }}">Досье домена {{ . }}</a>{{ end }}{{ end }}
+      {{ if eq $sec "zashchita" }}<a href="/baza/set/firewall-ddos/">Firewall и DDoS в базе</a><a href="/slovar/#ddos">Что такое DDoS</a>{{ else }}<a href="/gaidy/proverka-novogo-vps/">Чек-лист нового VPS</a>{{ end }}
+    </nav>
+    {{ end }}
+
+    <p class="more">Пересказ сообщений чата сообщества, а не оценка редакции: даты важнее выводов.{{ with $d.sources }} Первоисточники в базе: {{ range $i, $s := . }}{{ if $i }} · {{ end }}<a href="{{ $s }}">{{ $s }}</a>{{ end }}.{{ end }}</p>
+  </article>
+
+  <aside class="dos-side">
+    <section class="dos-box" id="pasport" aria-label="Паспорт">
+      <p class="dos-cap dos-bar">Паспорт</p>
+      <dl>
+        {{ with $d.site }}<dt>Сайт</dt><dd><a href="{{ . }}" rel="nofollow noopener">{{ $dom }}</a></dd>{{ end }}
+        {{ with $d.asn }}<dt>Сеть</dt><dd class="mono">{{ range $i, $a := . }}{{ if $i }}, {{ end }}<a href="/AS{{ $a }}">AS{{ $a }}</a>{{ end }}</dd>{{ end }}
+        {{ if eq $sec "platezhki" }}
+        <dt>Тип</dt><dd><span class="pk pk-{{ $d.kind }}">{{ partial "pay-kind.html" $d.kind }}</span></dd>
+        {{ with $d.methods }}<dt>Принимает</dt><dd>{{ delimit . ", " }}</dd>{{ end }}
+        <dt>Рекурренты</dt><dd>{{ with $d.recurring }}{{ if eq .state "yes" }}<span class="up">есть</span>{{ else if eq .state "no" }}нет{{ else }}нет данных{{ end }}{{ else }}нет данных{{ end }}</dd>
+        <dt>В Bedolaga</dt><dd>{{ with $d.bedolaga }}{{ if eq .state "yes" }}есть интеграция{{ else if eq .state "no" }}нет{{ else }}нет данных{{ end }}{{ else }}нет данных{{ end }}</dd>
+        {{ else if eq $sec "zashchita" }}
+        <dt>Тип</dt><dd><span class="pk pk-z{{ $d.kind }}">{{ partial "prot-kind.html" $d.kind }}</span></dd>
+        {{ with $d.levels }}<dt>Уровни</dt><dd class="mono">{{ delimit . ", " }}</dd>{{ end }}
+        {{ else }}
+        <dt>Группа</dt><dd>{{ $group }}</dd>
+        {{ end }}
+        {{ with $d.aliases }}<dt>Ещё зовут</dt><dd>{{ delimit . ", " }}</dd>{{ end }}
+      </dl>
+    </section>
+
+    {{ if eq $sec "hostery" }}{{ with $d.countries }}
+    <section class="dos-box dos-pad" id="lokacii" aria-label="Локации">
+      <p class="dos-cap">{{ len . }} {{ partial "plural.html" (dict "n" (len .) "f" (slice "страна" "страны" "стран")) }}</p>
+      <ul class="dos-geo">{{ range . }}<li title="{{ index $countries . | default . }}">{{ . }}</li>{{ end }}</ul>
+    </section>
+    {{ end }}{{ end }}
+
+    <section class="dos-box dos-pad dos-st k-{{ $tone }}" id="dostup" aria-label="{{ cond (eq $sec "platezhki") "Что с ней сейчас" "Доступность из РФ" }}">
+      <p class="dos-cap">{{ cond (eq $sec "platezhki") "Что с ней сейчас" "Доступность из РФ" }}{{ with $st }}{{ with .date }} · {{ . }}{{ end }}{{ end }}</p>
+      <p>{{ partial (cond (eq $sec "platezhki") "pay-status.html" "hoster-status.html") $state }}</p>
+      {{ with $st }}{{ with .note }}<p>{{ . }} {{ partial "proof.html" $st }}</p>{{ end }}{{ end }}
+      {{ if and $dom (ne $sec "platezhki") }}<a class="mono" href="/check/{{ $dom }}">/check/{{ $dom }} →</a>{{ end }}
+    </section>
+
+    <div class="rail">{{ partial "cat/card.html" (dict "sec" $sec "slot" $slot "v" "card" "key" $pg.RelPermalink) }}</div>
+  </aside>
+</div>
