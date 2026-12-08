@@ -16,7 +16,7 @@ export const REGIONS = [
   ["ru", "Россия", ["RU"]],
   ["eu", "Европа", ["NL", "DE", "FI", "PL", "FR", "GB", "SE", "CH", "AT", "CZ", "LV", "LT", "EE", "RO", "BG", "RS", "IT", "ES", "NO", "DK", "IS", "HU", "SK", "LU", "BE", "PT", "GR", "CY", "IE", "HR", "SI", "MK", "AL", "BA", "ME"]],
   ["cis", "СНГ и Кавказ", ["KZ", "BY", "AM", "GE", "UZ", "KG", "AZ", "MD", "UA"]],
-  ["asia", "Азия и Ближний Восток", ["TR", "AE", "IL", "SG", "JP", "HK", "MO", "IN", "KR", "TW", "VN", "TH", "MY", "ID", "PH", "SA"]],
+  ["asia", "Азия и Ближний Восток", ["TR", "AE", "IL", "SG", "JP", "HK", "MO", "IN", "PK", "KR", "TW", "VN", "TH", "MY", "ID", "PH", "SA"]],
   ["am", "Америка", ["US", "CA", "BR", "MX", "AR", "CL", "CO", "PE"]],
   ["other", "Другие", ["AU", "ZA", "NG", "KE", "AQ"]],
 ];
