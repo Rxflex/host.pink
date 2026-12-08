@@ -1,50 +1,134 @@
 {{ define "main" }}
 {{- $all := .RegularPages }}
 {{- $countries := hugo.Data.countries }}
+{{- $D := hugo.Data.catalog }}{{ $X := $D.hosters }}
+{{- /* счётчики для кнопок */ -}}
+{{- $cc := dict }}{{ $rc := dict }}{{ $ac := dict }}{{ $pb := dict }}{{ $nver := 0 }}
+{{- range $all }}{{ $h := .Params.h }}{{ $x := index $X $h.id }}
+  {{- range $h.countries }}{{ $cc = merge $cc (dict . (add (index $cc . | default 0) 1)) }}{{ end }}
+  {{- range $x.regions }}{{ $rc = merge $rc (dict . (add (index $rc . | default 0) 1)) }}{{ end }}
+  {{- $a := $h.ru_access.state | default "unknown" }}{{ $ac = merge $ac (dict $a (add (index $ac $a | default 0) 1)) }}
+  {{- $b := string $x.price_band }}{{ $pb = merge $pb (dict $b (add (index $pb $b | default 0) 1)) }}
+  {{- if $x.verified }}{{ $nver = add $nver 1 }}{{ end }}
+{{- end }}
+{{- $geoSold := slice }}{{ range partial "cat/live.html" hugo.Data.promo.hostery.geo }}{{ $geoSold = $geoSold | append .country }}{{ end }}
+{{- $hide := slice }}{{ $show := slice }}{{ $cur := slice }}
+{{- $row := ".hcat:has(#%s:checked) .hrow%s" }}
 <div class="wrap tool" style="padding-top:2.5rem;padding-bottom:1rem">
   <div class="article" style="max-width:84rem">
     {{ partial "crumbs.html" . }}
     <h1>{{ .Title }}</h1>
     <p class="lede" style="max-width:var(--measure)">{{ .Params.lede }}</p>
 
-    <div class="hcat">
-      {{- /* фильтры без JS: радиокнопки + :has() */ -}}
-      <input type="radio" name="hg" id="hg-all" checked><input type="radio" name="hg" id="hg-foreign"><input type="radio" name="hg" id="hg-ru">
-      <input type="radio" name="ha" id="ha-all" checked><input type="radio" name="ha" id="ha-ok"><input type="radio" name="ha" id="ha-partial"><input type="radio" name="ha" id="ha-blocked">
-      <div class="hfilters">
-        <div role="group" aria-label="Где хостер">
-          <label for="hg-all">Все <span>{{ len $all }}</span></label>
-          <label for="hg-foreign">Зарубежные <span>{{ len (where $all "Params.h.group" "foreign") }}</span></label>
-          <label for="hg-ru">Российские <span>{{ len (where $all "Params.h.group" "ru") }}</span></label>
+    <form class="cat hcat" aria-label="Каталог хостеров с фильтрами">
+      <input type="checkbox" id="cf-t" class="co cf-t"><label for="cf-t" class="cf-tl">Фильтры</label>
+      <aside class="cf" aria-label="Фильтры">
+        <div class="cf-row">
+          <span class="cf-l" id="fl-g">Компания</span>
+          <div class="cf-g" role="radiogroup" aria-labelledby="fl-g">
+            {{- partial "cat/opt.html" (dict "id" "hg-all" "name" "hg" "label" "Все" "n" (len $all) "on" true) }}
+            {{- range slice (slice "foreign" "Зарубежные") (slice "ru" "Российские") }}
+            {{- $id := printf "hg-%s" (index . 0) }}
+            {{- partial "cat/opt.html" (dict "id" $id "name" "hg" "label" (index . 1) "n" (len (where $all "Params.h.group" (index . 0)))) }}
+            {{- $hide = $hide | append (printf $row $id (printf ":not([data-g=%s])" (index . 0))) }}
+            {{- end }}
+          </div>
         </div>
-        <div role="group" aria-label="Доступность из РФ">
-          <label for="ha-all">Любая доступность</label>
-          <label for="ha-ok">{{ partial "hoster-status.html" "ok" }}</label>
-          <label for="ha-partial">{{ partial "hoster-status.html" "partial" }}</label>
-          <label for="ha-blocked">{{ partial "hoster-status.html" "blocked" }}</label>
+        <div class="cf-row">
+          <span class="cf-l" id="fl-a">Доступность из РФ</span>
+          <div class="cf-g" role="radiogroup" aria-labelledby="fl-a">
+            {{- partial "cat/opt.html" (dict "id" "ha-all" "name" "ha" "label" "Любая" "on" true) }}
+            {{- range slice (slice "ok" "up" "работает") (slice "partial" "slow" "частично") (slice "blocked" "down" "в блоке") (slice "unknown" "none" "нет данных") }}
+            {{- $id := printf "ha-%s" (index . 0) }}
+            {{- partial "cat/opt.html" (dict "id" $id "name" "ha" "label" (printf "<span class=\"st st-%s\"></span>%s" (index . 1) (index . 2) | safeHTML) "n" (index $ac (index . 0))) }}
+            {{- $hide = $hide | append (printf $row $id (printf ":not([data-a=%s])" (index . 0))) }}
+            {{- end }}
+          </div>
         </div>
-      </div>
+        <div class="cf-row">
+          <span class="cf-l" id="fl-l">Локация</span>
+          <div class="cf-g" role="radiogroup" aria-labelledby="fl-l">
+            {{- partial "cat/opt.html" (dict "id" "hl-all" "name" "hl" "label" "Любая" "on" true) }}
+            {{- range $D.regions }}{{ $n := index $rc .id }}{{ if $n }}
+            {{- $id := printf "hl-%s" .id }}
+            {{- partial "cat/opt.html" (dict "id" $id "name" "hl" "label" .name "n" $n) }}
+            {{- $hide = $hide | append (printf $row $id (printf ":not([data-r~=%s])" .id)) }}
+            {{- end }}{{ end }}
+            <details class="cf-more">
+              <summary>Страна<i class="cur"></i></summary>
+              <div class="cf-cc">
+              {{- range $D.regions }}
+                {{- $codes := slice }}{{ range .countries }}{{ if index $cc . }}{{ $codes = $codes | append (dict "c" . "n" (index $countries . | default .)) }}{{ end }}{{ end }}
+                {{- if $codes }}
+                <p class="cf-cc-r">{{ .name }}</p>
+                {{- range sort $codes "n" }}{{ $name := .n }}{{ with .c }}
+                {{- $id := printf "hc-%s" . }}
+                {{- partial "cat/opt.html" (dict "id" $id "name" "hl" "label" (printf "%s <code>%s</code>" $name . | safeHTML) "n" (index $cc .)) }}
+                {{- $hide = $hide | append (printf $row $id (printf ":not([data-c~=%s])" .)) }}
+                {{- $cur = $cur | append (printf ".hcat:has(#%s:checked) .cur::after{content:\"%s\"}" $id $name) }}
+                {{- if in $geoSold . }}{{ $show = $show | append (printf ".hcat:has(#%s:checked) .pgeo-%s" $id .) }}{{ else }}{{ $show = $show | append (printf ".hcat:has(#%s:checked) .pgeo-free" $id) }}{{ end }}
+                {{- end }}{{ end }}
+                {{- end }}
+              {{- end }}
+              </div>
+            </details>
+          </div>
+        </div>
+        <div class="cf-row">
+          <span class="cf-l" id="fl-p">Цена от</span>
+          <div class="cf-g" role="radiogroup" aria-labelledby="fl-p">
+            {{- partial "cat/opt.html" (dict "id" "hp-all" "name" "hp" "label" "Любая" "on" true) }}
+            {{- $sum := 0 }}{{ $not := "" }}
+            {{- range $i, $step := $D.price_steps }}{{ $b := add $i 1 }}
+            {{- $sum = add $sum (index $pb (string $b) | default 0) }}{{ $not = printf "%s:not([data-p=\"%d\"])" $not $b }}
+            {{- $id := printf "hp-%d" $b }}
+            {{- partial "cat/opt.html" (dict "id" $id "name" "hp" "label" (printf "до $%d/мес" (int $step)) "n" $sum) }}
+            {{- $hide = $hide | append (printf $row $id $not) }}
+            {{- end }}
+          </div>
+        </div>
+        <div class="cf-row">
+          <span class="cf-l">Данные</span>
+          <div class="cf-g">
+            {{- partial "cat/opt.html" (dict "id" "hv" "name" "hv" "type" "checkbox" "label" "Только проверенные" "n" $nver) }}
+            {{- $hide = $hide | append (printf $row "hv" ":not([data-v])") }}
+          </div>
+        </div>
+        <button type="reset" class="cf-reset">Сбросить фильтры</button>
+      </aside>
 
-      <div class="table hlist" role="region" aria-label="Каталог хостеров" tabindex="0"><table>
-        <thead><tr><th>Хостер</th><th>Из РФ</th><th>Страны</th><th>Для чего</th><th>Цены</th><th>Данные на</th></tr></thead>
-        <tbody>
+      <div class="cmain">
+      {{ partial "cat/top.html" "hostery" }}
+      {{ partial "cat/geo.html" . }}
+      {{ partial "cat/pin.html" (dict "sec" "hostery" "noun" "хостер" "pages" $) }}
+
+      <div class="cres">
+        <div class="cf-g cf-sort" role="radiogroup" aria-label="Сортировка">
+          <span class="cf-l">Сначала</span>
+          {{- partial "cat/opt.html" (dict "id" "so-0" "name" "so" "label" "А–Я" "on" true) }}
+          {{- partial "cat/opt.html" (dict "id" "so-1" "name" "so" "label" "дешёвые" "cls" "so-1") }}
+          {{- partial "cat/opt.html" (dict "id" "so-2" "name" "so" "label" "свежие данные" "cls" "so-2") }}
+        </div>
+        <div class="chead" aria-hidden="true"><span>Хостер</span><span>Из РФ</span><span>Локации</span><span>Цена от</span></div>
+        <ol class="clist" aria-label="Хостеры">
+          <li class="cempty" aria-hidden="true">Под эти фильтры ничего нет. Ослабь условия или <label for="hl-all">сбрось локацию</label>.</li>
         {{- range sort $all "Title" }}
-        {{- $h := .Params.h }}
-        <tr class="hrow" data-g="{{ $h.group }}" data-a="{{ $h.ru_access.state | default "unknown" }}">
-          <td><a href="{{ .RelPermalink }}"><b>{{ $h.name }}</b></a>{{ if eq $h.data "thin" }} <small class="thin" title="В базе мало упоминаний">мало данных</small>{{ end }}{{ with $h.review }}{{ if ne .fresh "ok" }} <span class="ck ck-old">{{ if eq .fresh "dead" }}не работает{{ else }}устарело{{ end }}</span>{{ end }}{{ with .verdict }}<small class="rv-row">{{ . }}</small>{{ end }}{{ end }}</td>
-          <td>{{ partial "hoster-status.html" ($h.ru_access.state | default "unknown") }}</td>
-          <td class="hc">{{ range $i, $c := $h.countries }}{{ if $i }}, {{ end }}<span title="{{ index $countries $c | default $c }}">{{ $c }}</span>{{ end }}</td>
-          <td>{{ range $h.good_for }}<span class="chip">{{ . }}</span>{{ end }}</td>
-          <td class="hp">{{ with where $h.prices "check" "!=" "outdated" }}{{ with index . 0 }}{{ .text }}{{ end }}{{ end }}</td>
-          <td class="hd">{{ with $h.ru_access.date }}{{ . }}{{ end }}</td>
-        </tr>
+        {{- $h := .Params.h }}{{ $x := index $X $h.id }}
+          <li class="hrow" data-g="{{ $h.group }}" data-a="{{ $h.ru_access.state | default "unknown" }}" data-r="{{ delimit $x.regions " " }}" data-c="{{ delimit $h.countries " " }}" data-p="{{ $x.price_band }}"{{ if $x.verified }} data-v{{ end }} style="--o1:{{ $x.o_price }};--o2:{{ $x.o_fresh }}">
+            <div class="r-n"><a href="{{ .RelPermalink }}"><b>{{ $h.name }}</b></a>{{ if eq $h.data "thin" }} <small class="thin" title="В базе мало упоминаний">мало данных</small>{{ end }}{{ with $h.review }}{{ if ne .fresh "ok" }} <span class="ck ck-old">{{ if eq .fresh "dead" }}не работает{{ else }}устарело{{ end }}</span>{{ end }}{{ with .verdict }}<small class="rv-row">{{ . }}</small>{{ end }}{{ end }}</div>
+            <div class="r-a">{{ partial "hoster-status.html" ($h.ru_access.state | default "unknown") }}{{ with $h.ru_access.date }}<small>на {{ . }}</small>{{ end }}</div>
+            <div class="r-c">{{ range $i, $c := first 9 $h.countries }}<span title="{{ index $countries $c | default $c }}">{{ $c }}</span>{{ end }}{{ with after 9 $h.countries }}<span title="{{ range $i, $c := . }}{{ if $i }}, {{ end }}{{ index $countries $c | default $c }}{{ end }}">+{{ len . }}</span>{{ end }}</div>
+            <div class="r-p">{{ with $x.price_usd }}<b>{{ if not $x.price_exact }}≈ {{ end }}{{ partial "cat/usd.html" . }}</b><small>в месяц</small>{{ else }}<span class="nil">нет свежих цен</span>{{ end }}</div>
+          </li>
         {{- end }}
-        </tbody>
-      </table></div>
-    </div>
+        </ol>
+        <p class="ccount" aria-hidden="true">Показано <b class="cnt"></b> из {{ len $all }}</p>
+      </div>
+      </div>
+      <style>{{ delimit $hide "," | safeCSS }}{display:none}{{ delimit $show "," | safeCSS }}{display:block}{{ delimit $cur "" | safeCSS }}</style>
+    </form>
 
-    <div class="callout callout-note" role="note" style="max-width:var(--measure)"><p class="callout-t">Это не рейтинг и не реклама</p><p>Карточки собраны из сообщений в чате сообщества и пересказаны без эмоций. Доступность из РФ меняется за недели, поэтому смотри на даты и проверяй сам: в каждой карточке есть досье AS хостера и проверка из разных стран. Сырые цитаты лежат в <a href="/baza/hosting/">архиве раздела «Хостинги»</a>.</p></div>
-    {{ partial "adslot.html" (dict "slot" "hosting" "v" "wide") }}
+    <div class="callout callout-note" role="note" style="max-width:var(--measure)"><p class="callout-t">Это не рейтинг</p><p>Карточки собраны из сообщений в чате сообщества и пересказаны без эмоций. Доступность из РФ меняется за недели, поэтому смотри на даты и проверяй сам: в каждой карточке есть досье AS хостера и проверка из разных стран. «Цена от» — самый дешёвый свежий тариф из карточки в долларах; если хостер считает в евро или рублях, пересчитано по ориентировочному курсу (≈), точная цена — в карточке. Реклама помечена и стоит отдельно от списка: место в каталоге и вердикт не продаются. Сырые цитаты лежат в <a href="/baza/hosting/">архиве раздела «Хостинги»</a>.</p></div>
   </div>
 </div>
 {{ end }}

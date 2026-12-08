@@ -602,44 +602,18 @@ mark { background: color-mix(in srgb, var(--dye) 22%, transparent); color: var(-
 .gcat-lede { margin: 0 0 1rem; color: var(--ink-2); max-width: var(--measure); }
 .gcat .index { margin-top: 0; }
 
-/* ---------- каталог хостеров ---------- */
-.hcat > input[type=radio] { position: absolute; opacity: 0; pointer-events: none; }
-.hfilters { display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin: 1.5rem 0 1rem; }
-.hfilters > div { display: flex; flex-wrap: wrap; gap: .4rem; }
-.hfilters label { display: inline-flex; align-items: center; gap: .35rem; padding: .35rem .8rem; border: 1px solid var(--rule); border-radius: 2rem; font-size: .875rem; cursor: pointer; user-select: none; }
-.hfilters label > span:not(.hst) { font: 500 .75rem/1 var(--mono); color: var(--ink-2); }
+/* ---------- каталоги: общее для карточек (фильтры и список — в catalog.css) ---------- */
 .hcard h2 { margin: 2.25rem 0 .6rem; font-size: var(--t-md); }
-.hfilters label:hover { border-color: var(--dye); }
-.hcat:has(#hg-all:checked) label[for=hg-all], .hcat:has(#hg-foreign:checked) label[for=hg-foreign], .hcat:has(#hg-ru:checked) label[for=hg-ru],
-.hcat:has(#ha-all:checked) label[for=ha-all], .hcat:has(#ha-ok:checked) label[for=ha-ok], .hcat:has(#ha-partial:checked) label[for=ha-partial], .hcat:has(#ha-blocked:checked) label[for=ha-blocked] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.hcat:has(#hg-all:checked) label[for=hg-all] span, .hcat:has(#hg-foreign:checked) label[for=hg-foreign] span, .hcat:has(#hg-ru:checked) label[for=hg-ru] span { color: var(--paper); }
-.hcat > input:focus-visible + input, .hcat > input:focus-visible { outline: none; }
-.hcat:has(#hg-foreign:checked) .hrow:not([data-g=foreign]), .hcat:has(#hg-ru:checked) .hrow:not([data-g=ru]),
-.hcat:has(#ha-ok:checked) .hrow:not([data-a=ok]), .hcat:has(#ha-partial:checked) .hrow:not([data-a=partial]), .hcat:has(#ha-blocked:checked) .hrow:not([data-a=blocked]) { display: none; }
-.pcat:has(#pk-all:checked) label[for=pk-all], .pcat:has(#pk-white:checked) label[for=pk-white], .pcat:has(#pk-grey:checked) label[for=pk-grey], .pcat:has(#pk-crypto:checked) label[for=pk-crypto], .pcat:has(#pk-telegram:checked) label[for=pk-telegram], .pcat:has(#pk-other:checked) label[for=pk-other],
-.pcat:has(#ps-all:checked) label[for=ps-all], .pcat:has(#ps-ok:checked) label[for=ps-ok], .pcat:has(#ps-issues:checked) label[for=ps-issues], .pcat:has(#ps-dead:checked) label[for=ps-dead] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.pcat:has(#pk-all:checked) label[for=pk-all] span, .pcat:has(#pk-white:checked) label[for=pk-white] span, .pcat:has(#pk-grey:checked) label[for=pk-grey] span, .pcat:has(#pk-crypto:checked) label[for=pk-crypto] span, .pcat:has(#pk-telegram:checked) label[for=pk-telegram] span, .pcat:has(#pk-other:checked) label[for=pk-other] span { color: var(--paper); }
-.pcat:has(#pk-white:checked) .hrow:not([data-k=white]), .pcat:has(#pk-grey:checked) .hrow:not([data-k=grey]), .pcat:has(#pk-crypto:checked) .hrow:not([data-k=crypto]), .pcat:has(#pk-telegram:checked) .hrow:not([data-k=telegram]), .pcat:has(#pk-other:checked) .hrow:not([data-k=other]),
-.pcat:has(#ps-ok:checked) .hrow:not([data-s=ok]), .pcat:has(#ps-issues:checked) .hrow:not([data-s=issues]), .pcat:has(#ps-dead:checked) .hrow:not([data-s=dead]) { display: none; }
 .pk { display: inline-block; padding: .05rem .5rem; border-radius: 1rem; font-size: .75rem; white-space: nowrap; border: 1px solid var(--rule); }
 .pk-white { color: var(--up); border-color: color-mix(in srgb, var(--up) 45%, transparent); }
 .pk-grey { color: var(--ink-2); border-style: dashed; }
 .pk-crypto { color: var(--c5); border-color: color-mix(in srgb, var(--c5) 45%, transparent); }
 .pk-telegram { color: var(--c2); border-color: color-mix(in srgb, var(--c2) 45%, transparent); }
-.zcat:has(#zk-all:checked) label[for=zk-all], .zcat:has(#zk-proxy:checked) label[for=zk-proxy], .zcat:has(#zk-network:checked) label[for=zk-network], .zcat:has(#zk-hosting:checked) label[for=zk-hosting],
-.zcat:has(#za-all:checked) label[for=za-all], .zcat:has(#za-ok:checked) label[for=za-ok], .zcat:has(#za-partial:checked) label[for=za-partial], .zcat:has(#za-blocked:checked) label[for=za-blocked] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.zcat:has(#zk-all:checked) label[for=zk-all] span, .zcat:has(#zk-proxy:checked) label[for=zk-proxy] span, .zcat:has(#zk-network:checked) label[for=zk-network] span, .zcat:has(#zk-hosting:checked) label[for=zk-hosting] span { color: var(--paper); }
-.zcat:has(#zk-proxy:checked) .hrow:not([data-k=proxy]), .zcat:has(#zk-network:checked) .hrow:not([data-k=network]), .zcat:has(#zk-hosting:checked) .hrow:not([data-k=hosting]),
-.zcat:has(#za-ok:checked) .hrow:not([data-a=ok]), .zcat:has(#za-partial:checked) .hrow:not([data-a=partial]), .zcat:has(#za-blocked:checked) .hrow:not([data-a=blocked]) { display: none; }
 .pk-zproxy { color: var(--c2); border-color: color-mix(in srgb, var(--c2) 45%, transparent); }
 .pk-znetwork { color: var(--c4); border-color: color-mix(in srgb, var(--c4) 45%, transparent); }
 .pk-zhosting { color: var(--c3); border-color: color-mix(in srgb, var(--c3) 45%, transparent); }
 small.spon { white-space: nowrap; font-size: .6875rem; color: var(--dye-ink); border: 1px solid color-mix(in srgb, var(--dye) 45%, transparent); border-radius: 1rem; padding: 0 .4rem; }
 .spon-note { margin: -.2rem 0 .8rem; padding: .45rem .7rem; border-left: 3px solid var(--dye); background: color-mix(in srgb, var(--dye) 6%, transparent); font-size: .875rem; color: var(--ink-2); }
-.zhow { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin: 1.5rem 0 .5rem; }
-.zhow > div { padding: .9rem 1rem; border: 1px solid var(--rule); border-radius: 10px; }
-.zhow p { margin: 0; font-size: .9375rem; color: var(--ink-2); }
-.zhow .zhow-t { margin-bottom: .35rem; font-weight: 650; color: var(--ink); }
 .hlist td { vertical-align: middle; }
 .hlist td a { text-decoration: none; color: var(--ink); }
 .hlist td a:hover b { color: var(--dye-ink); }

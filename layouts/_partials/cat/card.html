@@ -1,0 +1,18 @@
+{{- /* Место на карточках каталога (сбоку и в конце). Проданное — блок рекламодателя, их до двух,
+  чередуются по хешу адреса; свободное — тематический слот «здесь может быть ваша реклама».
+  Вызов: partial "cat/card.html" (dict "sec" "hostery" "slot" "hosting" "v" "card|wide" "key" .RelPermalink) */ -}}
+{{- $live := partial "cat/live.html" (index hugo.Data.promo .sec).cards }}
+{{- if $live }}
+  {{- $p := index $live (mod (hash.FNV32a .key) (len $live)) }}
+<aside class="pcard pcard-{{ .v | default "card" }}" aria-label="{{ partial "cat/label.html" $p }}">
+  <a href="{{ partial "cat/href.html" (dict "url" $p.url "c" (printf "%s-cards" .sec)) }}" rel="sponsored noopener" data-ph-capture-attribute-ad="{{ (printf "%s-cards" .sec) }}">
+    <span class="ptop-k">{{ partial "cat/label.html" $p }}</span>
+    <span class="ptop-t">{{ $p.title | default $p.name }}</span>
+    {{- with $p.text }}<span class="ptop-p">{{ . }}</span>{{ end }}
+    {{- with $p.features }}<span class="ptop-f">{{ range . }}<span>{{ . }}</span>{{ end }}</span>{{ end }}
+    <span class="ptop-c">{{ $p.cta | default "Перейти" }} →</span>
+  </a>
+</aside>
+{{- else }}
+  {{- partial "adslot.html" (dict "slot" .slot "v" .v "anchor" (printf "%s-cards" .sec)) }}
+{{- end }}

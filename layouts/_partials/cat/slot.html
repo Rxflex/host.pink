@@ -1,0 +1,3 @@
+{{- /* Описание места из data/reklama.json. Вызов: partial "cat/slot.html" (dict "cat" "hostery" "slot" "pin") */ -}}
+{{- $c := index (where hugo.Data.reklama.catalogs "id" .cat) 0 }}
+{{- return index (where $c.slots "id" .slot) 0 -}}

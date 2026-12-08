@@ -6,7 +6,7 @@
       "path" $p.id
       "title" $p.name
       "content" (dict "mediaType" "text/markdown" "value" ($p.summary | default ""))
-      "params" (dict "p" $p "lede" $p.summary)
+      "params" (dict "p" $p "lede" $p.summary "css" "catalog")
   ) }}
   {{- end }}
 {{- end }}

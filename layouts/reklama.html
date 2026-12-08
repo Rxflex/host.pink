@@ -1,0 +1,87 @@
+{{ define "main" }}
+{{- $R := hugo.Data.reklama }}
+{{- $P := hugo.Data.promo }}
+<div class="wrap" style="padding-top:2.5rem;padding-bottom:2rem">
+  <article class="article" style="max-width:72rem">
+    <h1>{{ .Title }}</h1>
+    <p class="lede" style="max-width:var(--measure)">{{ .Params.lede }}</p>
+    <a class="rk-cta" href="{{ $R.contact.url }}" rel="noopener">Написать {{ $R.contact.label }} в Telegram</a>
+
+    <div class="rk-stats">
+      <div><b>{{ len (where (site.GetPage "/hostery").RegularPages "Kind" "page") }}</b><span>хостеров в каталоге с ценами, локациями и доступностью из РФ</span></div>
+      <div><b>{{ len (site.GetPage "/platezhki").RegularPages }}</b><span>платёжек: комиссии, СБП, рекурренты, интеграция с ботом</span></div>
+      <div><b>{{ len (site.GetPage "/zashchita").RegularPages }}</b><span>сервисов защиты от DDoS с проверкой доступности из России</span></div>
+      <div><b>1</b><span>рекламный блок на место: без сетей, баннерной ротации и попапов</span></div>
+    </div>
+
+    <div class="prose" style="max-width:var(--measure)">{{ .Content }}</div>
+
+    {{- range $R.catalogs }}
+    {{- $cat := . }}{{ $sold := index $P .id }}
+    <section class="rk-cat" id="{{ .id }}">
+      <h2>{{ .name }}</h2>
+      <p>{{ .intent }}</p>
+      <p><b>Кому подходит:</b> {{ .fits }}. Посмотреть, как это выглядит: <a href="{{ .url }}">{{ .url }}</a></p>
+      <div class="rk-slots">
+      {{- range .slots }}
+        {{- $busy := len (partial "cat/live.html" (index $sold .id)) }}
+        <div class="rk-slot" id="{{ $cat.id }}-{{ .id }}">
+          <h3>{{ .name }}</h3>
+          <p class="rk-price">{{ partial "cat/usd.html" .price }}{{ with .price_top }}–{{ partial "cat/usd.html" . }}{{ end }} <small>в месяц</small></p>
+          <p>{{ .what }}</p>
+          {{- if eq .id "geo" }}
+          <p class="rk-meta">Одна страна — одно место. Занято стран: {{ $busy }}</p>
+          {{- else }}
+          <p class="rk-meta {{ if ge $busy .places }}rk-busy{{ else }}rk-free{{ end }}">{{ if ge $busy .places }}Все места заняты, можно встать в очередь{{ else }}Свободно {{ sub .places $busy }} из {{ .places }}{{ end }}</p>
+          {{- end }}
+        </div>
+      {{- end }}
+      </div>
+    </section>
+    {{- end }}
+
+    <section class="rk-cat" id="site">
+      <h2>Весь сайт и база знаний</h2>
+      <p>Для тех, кому нужен охват, а не только момент выбора: база знаний сообщества, гайды, тулзы и терминальная версия сайта.</p>
+      <div class="rk-slots">
+      {{- range $R.site }}
+        <div class="rk-slot" id="site-{{ .id }}">
+          <h3>{{ .name }}</h3>
+          <p class="rk-price">{{ partial "cat/usd.html" .price }} <small>в месяц</small></p>
+          <p>{{ .what | markdownify }}</p>
+          {{- if eq .id "sponsor" }}<p class="rk-meta {{ if ge (len hugo.Data.sponsors) .places }}rk-busy{{ else }}rk-free{{ end }}">Сейчас спонсоров: {{ len hugo.Data.sponsors }} из {{ .places }}</p>{{ end }}
+        </div>
+      {{- end }}
+      </div>
+    </section>
+
+    <section class="rk-cat" id="skidki">
+      <h2>Скидки за срок</h2>
+      <p>Цены выше — за один месяц. При оплате сразу за несколько месяцев:</p>
+      <div class="table" role="region" aria-label="Скидки" tabindex="0"><table>
+        <thead><tr><th>Срок</th><th>Скидка</th><th>Закреп в каталоге хостеров</th><th>Спонсор сайта</th></tr></thead>
+        <tbody>
+        {{- $pin := partial "cat/slot.html" (dict "cat" "hostery" "slot" "pin") }}{{ $sp := index (where $R.site "id" "sponsor") 0 }}
+        {{- range $R.discounts }}
+        {{- $k := div (sub 100 .off) 100.0 }}
+          <tr><td>{{ .label }}</td><td>{{ if .off }}−{{ .off }}%{{ else }}—{{ end }}</td><td>{{ partial "cat/usd.html" (mul $pin.price $k) }}/мес · {{ partial "cat/usd.html" (mul (mul $pin.price $k) .months) }} за срок</td><td>{{ partial "cat/usd.html" (mul $sp.price $k) }}/мес · {{ partial "cat/usd.html" (mul (mul $sp.price $k) .months) }} за срок</td></tr>
+        {{- end }}
+        </tbody>
+      </table></div>
+      <p>Пакет одного каталога (шапка + закреп + карточки) — ещё −{{ $R.bundle_off }}% к сумме. Скидки за срок и за пакет складываются. {{ $R.pay }}</p>
+    </section>
+
+    <section class="rk-cat" id="pravila">
+      <h2>Что берём и что нет</h2>
+      <div class="rk-yesno">
+        <div><p class="rk-t">Берём</p><ul>{{ range $R.rules.yes }}<li>{{ . }}</li>{{ end }}</ul></div>
+        <div><p class="rk-t">Не берём</p><ul>{{ range $R.rules.no }}<li>{{ . }}</li>{{ end }}</ul></div>
+      </div>
+    </section>
+
+    <div class="prose" style="max-width:var(--measure)">{{ .Params.after | markdownify }}</div>
+    <a class="rk-cta" href="{{ $R.contact.url }}" rel="noopener">Обсудить размещение — {{ $R.contact.label }}</a>
+    <p style="color:var(--ink-2);font-size:.875rem">Прайс обновлён {{ time.Format "2 January 2006" $R.updated }}.</p>
+  </article>
+</div>
+{{ end }}

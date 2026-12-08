@@ -1,0 +1,5 @@
+{{- /* 5.9 → «$5.90», 12 → «$12», 1234 → «$1,234» */ -}}
+{{- $n := float . }}
+{{- $s := "" }}
+{{- if ge $n 100 }}{{ $s = lang.FormatNumberCustom 0 (math.Round $n) "- . ," }}{{ else if eq $n (math.Floor $n) }}{{ $s = printf "%.0f" $n }}{{ else }}{{ $s = printf "%.2f" $n }}{{ end }}
+{{- return printf "$%s" $s -}}

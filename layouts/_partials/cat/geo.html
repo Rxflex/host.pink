@@ -1,0 +1,18 @@
+{{- /* Спонсор локации: блок на каждую проданную страну, показывается CSS-правилом при выборе страны в фильтре.
+  Для непроданных стран — один общий блок «место свободно», название страны подставляет ::after.
+  Какие блоки когда показывать, решают правила в hostery/section.html. */ -}}
+{{- $live := partial "cat/live.html" hugo.Data.promo.hostery.geo }}
+{{- $slot := partial "cat/slot.html" (dict "cat" "hostery" "slot" "geo") }}
+{{- $countries := hugo.Data.countries }}
+{{- range $live }}
+<aside class="pgeo pgeo-{{ .country }}" aria-label="{{ partial "cat/label.html" . }}">
+  <a href="{{ partial "cat/href.html" (dict "url" .url "c" (printf "hostery-geo-%s" (lower .country))) }}" rel="sponsored noopener" data-ph-capture-attribute-ad="{{ (printf "hostery-geo-%s" (lower .country)) }}">
+    <span class="ptop-k">{{ partial "cat/label.html" . }} · спонсор локации «{{ index $countries .country }}»</span>
+    <span class="ptop-t">{{ .title | default .name }}</span>
+    {{- with .text }}<span class="ptop-p">{{ . }}</span>{{ end }}
+    {{- with .price }}<span class="ptop-f"><span>{{ . }}</span></span>{{ end }}
+    <span class="ptop-c">{{ .cta | default "Смотреть тарифы" }} →</span>
+  </a>
+</aside>
+{{- end }}
+<div class="pgeo pgeo-free"><a class="pfree" href="/reklama/#hostery-geo" data-ph-capture-attribute-ad="free-hostery-geo"><span>Спонсор локации <i class="cur"></i> свободен</span> блок увидят все, кто ищет сервер в этой стране, от {{ partial "cat/usd.html" $slot.price }}/мес <b>Условия →</b></a></div>

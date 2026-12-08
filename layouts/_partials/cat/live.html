@@ -1,0 +1,5 @@
+{{- /* Действующие размещения: без until или until не раньше сегодняшнего дня сборки. Сайт пересобирается каждый день. */ -}}
+{{- $out := slice }}
+{{- $today := now.Format "2006-01-02" }}
+{{- range . }}{{ if or (not .until) (ge .until $today) }}{{ $out = $out | append . }}{{ end }}{{ end }}
+{{- return $out -}}

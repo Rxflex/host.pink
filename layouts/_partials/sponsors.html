@@ -23,7 +23,7 @@
   <div class="sp-strip-row">
   {{- range $list }}
   {{- $href := printf "%s?utm_source=host.pink&utm_medium=sponsor&utm_campaign=%s" .url $c }}
-  <a class="sp-strip-{{ .id }}" href="{{ $href }}" rel="sponsored noopener">{{ partial "sponsor-logo.html" .id }}<b>{{ .name }}</b><span class="sp-strip-t">{{ .strip }}</span></a>
+  <a class="sp-strip-{{ .id }}" href="{{ $href }}" rel="sponsored noopener" data-ph-capture-attribute-ad="strip-{{ .id }}">{{ partial "sponsor-logo.html" .id }}<b>{{ .name }}</b><span class="sp-strip-t">{{ .strip }}</span></a>
   {{- end }}
   </div>
   <small>Реклама</small>

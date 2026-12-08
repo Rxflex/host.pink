@@ -1,0 +1,19 @@
+{{- /* Закреп над списком: проданные строки или одна строка-приглашение.
+  Вызов: partial "cat/pin.html" (dict "sec" "hostery" "noun" "хостер" "pages" $all "key" "h") */ -}}
+{{- $sec := .sec }}{{ $pages := .pages }}
+{{- $live := partial "cat/live.html" (index hugo.Data.promo $sec).pin }}
+{{- $slot := partial "cat/slot.html" (dict "cat" $sec "slot" "pin") }}
+<div class="pins" role="list" aria-label="Закреплённые предложения">
+{{- range first $slot.places $live }}
+  {{- $card := "" }}{{ with .id }}{{ with $pages.GetPage . }}{{ $card = .RelPermalink }}{{ end }}{{ end }}
+  <div class="prow" role="listitem">
+    <span class="prow-k">{{ partial "cat/label.html" . }}</span>
+    <a class="prow-n" href="{{ partial "cat/href.html" (dict "url" .url "c" (printf "%s-pin" $sec)) }}" rel="sponsored noopener" data-ph-capture-attribute-ad="{{ (printf "%s-pin" $sec) }}"><b>{{ .name }}</b>{{ with .text }}<small>{{ . }}</small>{{ end }}</a>
+    <span class="prow-t">{{ range .tags }}<span class="chip">{{ . }}</span>{{ end }}</span>
+    <span class="prow-p">{{ .price }}</span>
+    <span class="prow-c">{{ with $card }}<a href="{{ . }}">Карточка</a>{{ end }}<a class="go" href="{{ partial "cat/href.html" (dict "url" .url "c" (printf "%s-pin" $sec)) }}" rel="sponsored noopener" data-ph-capture-attribute-ad="{{ (printf "%s-pin" $sec) }}">{{ .cta | default "На сайт" }} →</a></span>
+  </div>
+{{- else }}
+  <a class="prow prow-free" role="listitem" href="/reklama/#{{ $sec }}-pin" data-ph-capture-attribute-ad="free-{{ $sec }}-pin"><span class="prow-k">Закреп свободен</span><span class="prow-n"><b>Здесь может быть ваш {{ .noun }}</b><small>Строка над списком, видна при любом фильтре и сортировке. {{ $slot.places }} {{ partial "plural.html" (dict "n" $slot.places "f" (slice "место" "места" "мест")) }} на каталог.</small></span><span class="prow-p">{{ partial "cat/usd.html" $slot.price }}/мес</span><span class="prow-c"><b class="go">Условия →</b></span></a>
+{{- end }}
+</div>

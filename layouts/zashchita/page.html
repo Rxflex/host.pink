@@ -3,7 +3,7 @@
 {{- $kinds := dict "proxy" "Прокси L7" "network" "Сеть L3/L4" "hosting" "Хостинг с защитой" }}
 <div class="doc">
   {{ partial "side.html" . }}
-  <div class="aside"><div class="rail">{{ partial "adslot.html" (dict "slot" "ddos" "v" "card") }}</div></div>
+  <div class="aside"><div class="rail">{{ partial "cat/card.html" (dict "sec" "zashchita" "slot" "ddos" "v" "card" "key" .RelPermalink) }}</div></div>
   <article class="article hcard">
     <ol class="crumbs" aria-label="Путь"><li><a href="/zashchita/">Защита от DDoS</a></li><li>{{ index $kinds $p.kind | default "Прочее" }}</li></ol>
     <h1>{{ $p.name }}</h1>

@@ -4,7 +4,7 @@
 {{- $label := printf "Реклама · %s" $s.name }}
 {{- $logo := partial "sponsor-logo.html" $s.id }}
 <aside class="sp sp-{{ $v }} sp-{{ $s.id }}" aria-label="{{ $label }}">
-  <a href="{{ $href }}" rel="sponsored noopener">
+  <a href="{{ $href }}" rel="sponsored noopener" data-ph-capture-attribute-ad="sponsor-{{ $s.id }}-{{ .c | default $v }}">
   {{- if eq $s.id "redstone" }}
     <span class="sp-body">
       <span class="sp-brand">{{ $logo }}{{ $s.name }}</span>

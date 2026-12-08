@@ -3,7 +3,7 @@
 {{- $countries := hugo.Data.countries }}
 <div class="doc">
   {{ partial "side.html" . }}
-  <div class="aside"><div class="rail">{{ partial "adslot.html" (dict "slot" "hosting" "v" "card") }}</div></div>
+  <div class="aside"><div class="rail">{{ partial "cat/card.html" (dict "sec" "hostery" "slot" "hosting" "v" "card" "key" .RelPermalink) }}</div></div>
   <article class="article hcard">
     <ol class="crumbs" aria-label="Путь"><li><a href="/hostery/">Хостеры</a></li><li>{{ cond (eq $h.group "ru") "Российские" "Зарубежные" }}</li></ol>
     <h1>{{ $h.name }}</h1>
@@ -56,7 +56,7 @@
     </nav>
 
     <p class="more">Пересказ сообщений чата сообщества, а не оценка редакции: даты важнее выводов.{{ with $h.sources }} Первоисточники в базе: {{ range $i, $s := . }}{{ if $i }} · {{ end }}<a href="{{ $s }}">{{ $s }}</a>{{ end }}.{{ end }}</p>
-    <div class="rail-end">{{ partial "adslot.html" (dict "slot" "hosting" "v" "wide") }}</div>
+    <div class="rail-end">{{ partial "cat/card.html" (dict "sec" "hostery" "slot" "hosting" "v" "wide" "key" .RelPermalink) }}</div>
   </article>
 </div>
 {{ end }}

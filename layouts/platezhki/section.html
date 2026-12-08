@@ -1,50 +1,122 @@
 {{ define "main" }}
 {{- $all := .RegularPages }}
+{{- $D := hugo.Data.catalog }}{{ $X := $D.payments }}
+{{- /* методы приёма: подпись в данных → короткий ключ для data-m */ -}}
+{{- $methods := slice (slice "СБП" "sbp" "СБП") (slice "карты РФ" "rucard" "Карты РФ") (slice "зарубежные карты" "card" "Зарубежные карты") (slice "крипта" "crypto" "Крипта") (slice "Stars" "stars" "Telegram Stars") }}
+{{- $mc := dict }}{{ $kc := dict }}{{ $sc := dict }}{{ $fb := dict }}{{ $nrec := 0 }}{{ $nbot := 0 }}{{ $nver := 0 }}
+{{- range $all }}{{ $p := .Params.p }}{{ $x := index $X $p.id }}
+  {{- range $p.methods }}{{ $mc = merge $mc (dict . (add (index $mc . | default 0) 1)) }}{{ end }}
+  {{- $kc = merge $kc (dict $p.kind (add (index $kc $p.kind | default 0) 1)) }}
+  {{- $s := $p.status.state | default "unknown" }}{{ $sc = merge $sc (dict $s (add (index $sc $s | default 0) 1)) }}
+  {{- $b := string $x.fee_band }}{{ $fb = merge $fb (dict $b (add (index $fb $b | default 0) 1)) }}
+  {{- if $x.recurring }}{{ $nrec = add $nrec 1 }}{{ end }}{{ if $x.bot }}{{ $nbot = add $nbot 1 }}{{ end }}{{ if $x.verified }}{{ $nver = add $nver 1 }}{{ end }}
+{{- end }}
+{{- $hide := slice }}
+{{- $row := ".pcat:has(#%s:checked) .hrow%s" }}
 <div class="wrap tool" style="padding-top:2.5rem;padding-bottom:1rem">
   <div class="article" style="max-width:84rem">
     {{ partial "crumbs.html" . }}
     <h1>{{ .Title }}</h1>
     <p class="lede" style="max-width:var(--measure)">{{ .Params.lede }}</p>
 
-    <div class="hcat pcat">
-      {{- /* фильтры без JS: радиокнопки + :has() */ -}}
-      <input type="radio" name="pk" id="pk-all" checked><input type="radio" name="pk" id="pk-white"><input type="radio" name="pk" id="pk-grey"><input type="radio" name="pk" id="pk-crypto"><input type="radio" name="pk" id="pk-telegram"><input type="radio" name="pk" id="pk-other">
-      <input type="radio" name="ps" id="ps-all" checked><input type="radio" name="ps" id="ps-ok"><input type="radio" name="ps" id="ps-issues"><input type="radio" name="ps" id="ps-dead">
-      <div class="hfilters">
-        <div role="group" aria-label="Тип">
-          <label for="pk-all">Все <span>{{ len $all }}</span></label>
-          {{- range slice "white" "grey" "crypto" "telegram" "other" }}{{ $n := len (where $all "Params.p.kind" .) }}{{ if $n }}
-          <label for="pk-{{ . }}">{{ partial "pay-kind.html" . | strings.FirstUpper }} <span>{{ $n }}</span></label>{{ end }}{{ end }}
+    <form class="cat pcat" aria-label="Каталог платёжек с фильтрами">
+      <input type="checkbox" id="cf-t" class="co cf-t"><label for="cf-t" class="cf-tl">Фильтры</label>
+      <aside class="cf" aria-label="Фильтры">
+        <div class="cf-row">
+          <span class="cf-l" id="fl-k">Тип</span>
+          <div class="cf-g" role="radiogroup" aria-labelledby="fl-k">
+            {{- partial "cat/opt.html" (dict "id" "pk-all" "name" "pk" "label" "Все" "n" (len $all) "on" true) }}
+            {{- range slice "white" "grey" "crypto" "telegram" "other" }}{{ $n := index $kc . }}{{ if $n }}
+            {{- $id := printf "pk-%s" . }}
+            {{- partial "cat/opt.html" (dict "id" $id "name" "pk" "label" (partial "pay-kind.html" . | strings.FirstUpper) "n" $n) }}
+            {{- $hide = $hide | append (printf $row $id (printf ":not([data-k=%s])" .)) }}
+            {{- end }}{{ end }}
+          </div>
         </div>
-        <div role="group" aria-label="Статус">
-          <label for="ps-all">Любой статус</label>
-          <label for="ps-ok">{{ partial "pay-status.html" "ok" }}</label>
-          <label for="ps-issues">{{ partial "pay-status.html" "issues" }}</label>
-          <label for="ps-dead">{{ partial "pay-status.html" "dead" }}</label>
+        <div class="cf-row">
+          <span class="cf-l" id="fl-s">Статус</span>
+          <div class="cf-g" role="radiogroup" aria-labelledby="fl-s">
+            {{- partial "cat/opt.html" (dict "id" "ps-all" "name" "ps" "label" "Любой" "on" true) }}
+            {{- range slice (slice "ok" "up" "работает") (slice "issues" "slow" "с проблемами") (slice "dead" "down" "не работает") (slice "unknown" "none" "нет данных") }}
+            {{- $id := printf "ps-%s" (index . 0) }}
+            {{- if index $sc (index . 0) }}
+            {{- partial "cat/opt.html" (dict "id" $id "name" "ps" "label" (printf "<span class=\"st st-%s\"></span>%s" (index . 1) (index . 2) | safeHTML) "n" (index $sc (index . 0))) }}
+            {{- $hide = $hide | append (printf $row $id (printf ":not([data-s=%s])" (index . 0))) }}
+            {{- end }}
+            {{- end }}
+          </div>
         </div>
-      </div>
+        <div class="cf-row">
+          <span class="cf-l" id="fl-m">Принимает</span>
+          <div class="cf-g" role="radiogroup" aria-labelledby="fl-m">
+            {{- partial "cat/opt.html" (dict "id" "pm-all" "name" "pm" "label" "Что угодно" "on" true) }}
+            {{- range $methods }}{{ $n := index $mc (index . 0) }}{{ if $n }}
+            {{- $id := printf "pm-%s" (index . 1) }}
+            {{- partial "cat/opt.html" (dict "id" $id "name" "pm" "label" (index . 2) "n" $n) }}
+            {{- $hide = $hide | append (printf $row $id (printf ":not([data-m~=%s])" (index . 1))) }}
+            {{- end }}{{ end }}
+          </div>
+        </div>
+        <div class="cf-row">
+          <span class="cf-l" id="fl-f">Комиссия приёма</span>
+          <div class="cf-g" role="radiogroup" aria-labelledby="fl-f">
+            {{- partial "cat/opt.html" (dict "id" "pf-all" "name" "pf" "label" "Любая" "on" true) }}
+            {{- $sum := 0 }}{{ $not := "" }}
+            {{- range $i, $step := $D.fee_steps }}{{ $b := add $i 1 }}
+            {{- $sum = add $sum (index $fb (string $b) | default 0) }}{{ $not = printf "%s:not([data-f=\"%d\"])" $not $b }}
+            {{- $id := printf "pf-%d" $b }}
+            {{- partial "cat/opt.html" (dict "id" $id "name" "pf" "label" (printf "до %d%%" (int $step)) "n" $sum) }}
+            {{- $hide = $hide | append (printf $row $id $not) }}
+            {{- end }}
+          </div>
+        </div>
+        <div class="cf-row">
+          <span class="cf-l">Нужно</span>
+          <div class="cf-g">
+            {{- partial "cat/opt.html" (dict "id" "pr" "name" "pr" "type" "checkbox" "label" "Автосписания" "n" $nrec) }}
+            {{- $hide = $hide | append (printf $row "pr" ":not([data-rec])") }}
+            {{- partial "cat/opt.html" (dict "id" "pb" "name" "pb" "type" "checkbox" "label" "Есть в боте Bedolaga" "n" $nbot) }}
+            {{- $hide = $hide | append (printf $row "pb" ":not([data-bot])") }}
+            {{- partial "cat/opt.html" (dict "id" "pv" "name" "pv" "type" "checkbox" "label" "Только проверенные" "n" $nver) }}
+            {{- $hide = $hide | append (printf $row "pv" ":not([data-v])") }}
+          </div>
+        </div>
+        <button type="reset" class="cf-reset">Сбросить фильтры</button>
+      </aside>
 
-      <div class="table hlist" role="region" aria-label="Каталог платёжек" tabindex="0"><table>
-        <thead><tr><th>Платёжка</th><th>Тип</th><th>Статус</th><th>Принимает</th><th>Комиссии</th><th>В боте</th><th>Данные на</th></tr></thead>
-        <tbody>
+      <div class="cmain">
+      {{ partial "cat/top.html" "platezhki" }}
+      {{ partial "cat/pin.html" (dict "sec" "platezhki" "noun" "сервис приёма платежей" "pages" $) }}
+
+      <div class="cres">
+        <div class="cf-g cf-sort" role="radiogroup" aria-label="Сортировка">
+          <span class="cf-l">Сначала</span>
+          {{- partial "cat/opt.html" (dict "id" "so-0" "name" "so" "label" "А–Я" "on" true) }}
+          {{- partial "cat/opt.html" (dict "id" "so-1" "name" "so" "label" "низкая комиссия" "cls" "so-1") }}
+          {{- partial "cat/opt.html" (dict "id" "so-2" "name" "so" "label" "свежие данные" "cls" "so-2") }}
+        </div>
+        <div class="chead" aria-hidden="true"><span>Платёжка</span><span>Тип</span><span>Статус</span><span>Принимает</span><span>Комиссия от</span></div>
+        <ol class="clist" aria-label="Платёжки">
+          <li class="cempty" aria-hidden="true">Под эти фильтры ничего нет. Ослабь условия или <label for="pm-all">сбрось метод приёма</label>.</li>
         {{- range sort $all "Title" }}
-        {{- $p := .Params.p }}
-        <tr class="hrow" data-k="{{ $p.kind }}" data-s="{{ $p.status.state | default "unknown" }}">
-          <td><a href="{{ .RelPermalink }}"><b>{{ $p.name }}</b></a>{{ if eq $p.data "thin" }} <small class="thin" title="В базе мало упоминаний">мало данных</small>{{ end }}{{ with $p.review }}{{ if ne .fresh "ok" }} <span class="ck ck-old">{{ if eq .fresh "dead" }}не работает{{ else }}устарело{{ end }}</span>{{ end }}{{ with .verdict }}<small class="rv-row">{{ . }}</small>{{ end }}{{ end }}</td>
-          <td><span class="pk pk-{{ $p.kind }}">{{ partial "pay-kind.html" $p.kind }}</span></td>
-          <td>{{ partial "pay-status.html" ($p.status.state | default "unknown") }}</td>
-          <td>{{ range $p.methods }}<span class="chip">{{ . }}</span>{{ end }}</td>
-          <td class="hp">{{ with where $p.fees "check" "!=" "outdated" }}{{ with index . 0 }}{{ .text }}{{ end }}{{ end }}</td>
-          <td class="hd">{{ with $p.bedolaga }}{{ if eq .state "yes" }}есть{{ else if eq .state "no" }}нет{{ else }}—{{ end }}{{ else }}—{{ end }}</td>
-          <td class="hd">{{ with $p.status.date }}{{ . }}{{ end }}</td>
-        </tr>
+        {{- $p := .Params.p }}{{ $x := index $X $p.id }}
+        {{- $mk := slice }}{{ range $methods }}{{ if in $p.methods (index . 0) }}{{ $mk = $mk | append (index . 1) }}{{ end }}{{ end }}
+          <li class="hrow" data-k="{{ $p.kind }}" data-s="{{ $p.status.state | default "unknown" }}" data-m="{{ delimit $mk " " }}" data-f="{{ $x.fee_band }}"{{ if $x.recurring }} data-rec{{ end }}{{ if $x.bot }} data-bot{{ end }}{{ if $x.verified }} data-v{{ end }} style="--o1:{{ $x.o_fee }};--o2:{{ $x.o_fresh }}">
+            <div class="r-n"><a href="{{ .RelPermalink }}"><b>{{ $p.name }}</b></a>{{ if eq $p.data "thin" }} <small class="thin" title="В базе мало упоминаний">мало данных</small>{{ end }}{{ with $p.review }}{{ if ne .fresh "ok" }} <span class="ck ck-old">{{ if eq .fresh "dead" }}не работает{{ else }}устарело{{ end }}</span>{{ end }}{{ with .verdict }}<small class="rv-row">{{ . }}</small>{{ end }}{{ end }}</div>
+            <div><span class="pk pk-{{ $p.kind }}">{{ partial "pay-kind.html" $p.kind }}</span></div>
+            <div class="r-a">{{ partial "pay-status.html" ($p.status.state | default "unknown") }}{{ with $p.status.date }}<small>на {{ . }}</small>{{ end }}</div>
+            <div class="r-m">{{ range $p.methods }}{{ if ne . "рекуррент" }}<span class="chip">{{ . }}</span>{{ end }}{{ end }}{{ if or $x.recurring $x.bot }}<span class="r-x">{{ if $x.recurring }}<span title="Есть автосписания (рекуррентные платежи)">автосписания</span>{{ end }}{{ if $x.bot }}<span title="Встроена в бота Bedolaga">в боте</span>{{ end }}</span>{{ end }}</div>
+            <div class="r-f">{{ with $x.fee }}<b>{{ . }}%</b><small>по словам чата</small>{{ else }}<span class="nil">нет данных</span>{{ end }}</div>
+          </li>
         {{- end }}
-        </tbody>
-      </table></div>
-    </div>
+        </ol>
+        <p class="ccount" aria-hidden="true">Показано <b class="cnt"></b> из {{ len $all }}</p>
+      </div>
+      </div>
+      <style>{{ delimit $hide "," | safeCSS }}{display:none}</style>
+    </form>
 
-    <div class="callout callout-note" role="note" style="max-width:var(--measure)"><p class="callout-t">Это не рейтинг и не реклама</p><p>Карточки собраны из сообщений в чате сообщества и пересказаны без эмоций. Условия платёжек меняются за недели, а серые могут пропасть вместе с балансом. Поэтому смотри на даты и не держи на них крупные суммы. Сырые цитаты лежат в <a href="/baza/platezhki/">архиве раздела «Платёжки»</a>, как считать деньги — в <a href="/baza/platezhki/yunit-ekonomika/">юнит-экономике</a>.</p></div>
-    {{ partial "adslot.html" (dict "slot" "payments" "v" "wide") }}
+    <div class="callout callout-note" role="note" style="max-width:var(--measure)"><p class="callout-t">Это не рейтинг</p><p>Карточки собраны из сообщений в чате сообщества и пересказаны без эмоций. Условия платёжек меняются за недели, а серые могут пропасть вместе с балансом. Поэтому смотри на даты и не держи на них крупные суммы. «Комиссия от» — самая низкая ставка приёма, которую называли в чате; вывод, конвертация и индивидуальные условия в неё не входят, подробности в карточке. Реклама помечена и стоит отдельно от списка. Сырые цитаты лежат в <a href="/baza/platezhki/">архиве раздела «Платёжки»</a>, как считать деньги — в <a href="/baza/platezhki/yunit-ekonomika/">юнит-экономике</a>.</p></div>
   </div>
 </div>
 {{ end }}

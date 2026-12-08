@@ -1,5 +1,15 @@
 {{ define "main" }}
 {{- $all := .RegularPages }}
+{{- $D := hugo.Data.catalog }}{{ $X := $D.protection }}
+{{- $kc := dict }}{{ $ac := dict }}{{ $gc := dict }}{{ $nprice := 0 }}{{ $nver := 0 }}
+{{- range $all }}{{ $p := .Params.z }}{{ $x := index $X $p.id }}
+  {{- $kc = merge $kc (dict $p.kind (add (index $kc $p.kind | default 0) 1)) }}
+  {{- $a := $p.ru_access.state | default "unknown" }}{{ $ac = merge $ac (dict $a (add (index $ac $a | default 0) 1)) }}
+  {{- range $p.good_for }}{{ $gc = merge $gc (dict . (add (index $gc . | default 0) 1)) }}{{ end }}
+  {{- if $x.price_usd }}{{ $nprice = add $nprice 1 }}{{ end }}{{ if $x.verified }}{{ $nver = add $nver 1 }}{{ end }}
+{{- end }}
+{{- $hide := slice }}
+{{- $row := ".zcat:has(#%s:checked) .hrow%s" }}
 <div class="wrap tool" style="padding-top:2.5rem;padding-bottom:1rem">
   <div class="article" style="max-width:84rem">
     {{ partial "crumbs.html" . }}
@@ -12,44 +22,88 @@
       <div><p class="zhow-t">Как читать статус</p><p>«Из РФ работает» — ресурсы за этой защитой открываются у российских пользователей по последним фактам. Термины L3, L4, L7 объяснены в <a href="/slovar/#l3l4l7">словаре</a>.</p></div>
     </div>
 
-    <div class="hcat zcat">
-      {{- /* фильтры без JS: радиокнопки + :has() */ -}}
-      <input type="radio" name="zk" id="zk-all" checked><input type="radio" name="zk" id="zk-proxy"><input type="radio" name="zk" id="zk-network"><input type="radio" name="zk" id="zk-hosting">
-      <input type="radio" name="za" id="za-all" checked><input type="radio" name="za" id="za-ok"><input type="radio" name="za" id="za-partial"><input type="radio" name="za" id="za-blocked">
-      <div class="hfilters">
-        <div role="group" aria-label="Тип защиты">
-          <label for="zk-all">Все <span>{{ len $all }}</span></label>
-          {{- range slice "proxy" "network" "hosting" }}{{ $n := len (where $all "Params.z.kind" .) }}{{ if $n }}
-          <label for="zk-{{ . }}">{{ partial "prot-kind.html" . | strings.FirstUpper }} <span>{{ $n }}</span></label>{{ end }}{{ end }}
+    <form class="cat zcat" aria-label="Каталог защиты от DDoS с фильтрами">
+      <input type="checkbox" id="cf-t" class="co cf-t"><label for="cf-t" class="cf-tl">Фильтры</label>
+      <aside class="cf" aria-label="Фильтры">
+        <div class="cf-row">
+          <span class="cf-l" id="fl-k">Тип защиты</span>
+          <div class="cf-g" role="radiogroup" aria-labelledby="fl-k">
+            {{- partial "cat/opt.html" (dict "id" "zk-all" "name" "zk" "label" "Все" "n" (len $all) "on" true) }}
+            {{- range slice "proxy" "network" "hosting" }}{{ $n := index $kc . }}{{ if $n }}
+            {{- $id := printf "zk-%s" . }}
+            {{- partial "cat/opt.html" (dict "id" $id "name" "zk" "label" (partial "prot-kind.html" . | strings.FirstUpper) "n" $n) }}
+            {{- $hide = $hide | append (printf $row $id (printf ":not([data-k=%s])" .)) }}
+            {{- end }}{{ end }}
+          </div>
         </div>
-        <div role="group" aria-label="Доступность из РФ">
-          <label for="za-all">Любая доступность</label>
-          <label for="za-ok">{{ partial "hoster-status.html" "ok" }}</label>
-          <label for="za-partial">{{ partial "hoster-status.html" "partial" }}</label>
-          <label for="za-blocked">{{ partial "hoster-status.html" "blocked" }}</label>
+        <div class="cf-row">
+          <span class="cf-l" id="fl-a">Доступность из РФ</span>
+          <div class="cf-g" role="radiogroup" aria-labelledby="fl-a">
+            {{- partial "cat/opt.html" (dict "id" "za-all" "name" "za" "label" "Любая" "on" true) }}
+            {{- range slice (slice "ok" "up" "работает") (slice "partial" "slow" "частично") (slice "blocked" "down" "в блоке") (slice "unknown" "none" "нет данных") }}{{ $n := index $ac (index . 0) }}{{ if $n }}
+            {{- $id := printf "za-%s" (index . 0) }}
+            {{- partial "cat/opt.html" (dict "id" $id "name" "za" "label" (printf "<span class=\"st st-%s\"></span>%s" (index . 1) (index . 2) | safeHTML) "n" $n) }}
+            {{- $hide = $hide | append (printf $row $id (printf ":not([data-a=%s])" (index . 0))) }}
+            {{- end }}{{ end }}
+          </div>
         </div>
-      </div>
-
-      <div class="table hlist" role="region" aria-label="Каталог защиты от DDoS" tabindex="0"><table>
-        <thead><tr><th>Сервис</th><th>Тип</th><th>Из РФ</th><th>Уровни</th><th>Для чего</th><th>Цены</th><th>Данные на</th></tr></thead>
-        <tbody>
-        {{- range sort $all "Title" }}
-        {{- $p := .Params.z }}
-        <tr class="hrow" data-k="{{ $p.kind }}" data-a="{{ $p.ru_access.state | default "unknown" }}">
-          <td><a href="{{ .RelPermalink }}"><b>{{ $p.name }}</b></a>{{ if $p.sponsor }} <small class="spon" title="Спонсор host.pink">спонсор</small>{{ end }}{{ if eq $p.data "thin" }} <small class="thin" title="В базе мало упоминаний">мало данных</small>{{ end }}{{ with $p.review }}{{ if ne .fresh "ok" }} <span class="ck ck-old">{{ if eq .fresh "dead" }}не работает{{ else }}устарело{{ end }}</span>{{ end }}{{ with .verdict }}<small class="rv-row">{{ . }}</small>{{ end }}{{ end }}</td>
-          <td><span class="pk pk-z{{ $p.kind }}">{{ partial "prot-kind.html" $p.kind }}</span></td>
-          <td>{{ partial "hoster-status.html" ($p.ru_access.state | default "unknown") }}</td>
-          <td class="hc">{{ delimit ($p.levels | default (slice "—")) " " }}</td>
-          <td>{{ range $p.good_for }}<span class="chip">{{ . }}</span>{{ end }}</td>
-          <td class="hp">{{ with where $p.prices "check" "!=" "outdated" }}{{ with index . 0 }}{{ .text }}{{ end }}{{ end }}</td>
-          <td class="hd">{{ with $p.ru_access.date }}{{ . }}{{ end }}</td>
-        </tr>
+        {{- with $gc }}
+        <div class="cf-row">
+          <span class="cf-l" id="fl-g">Что защищать</span>
+          <div class="cf-g" role="radiogroup" aria-labelledby="fl-g">
+            {{- partial "cat/opt.html" (dict "id" "zg-all" "name" "zg" "label" "Неважно" "on" true) }}
+            {{- range $i, $g := slice "панель" "сабка" "нода" "сайт" "бот" }}{{ $n := index $gc $g }}{{ if $n }}
+            {{- $id := printf "zg-%d" $i }}
+            {{- partial "cat/opt.html" (dict "id" $id "name" "zg" "label" (strings.FirstUpper $g) "n" $n) }}
+            {{- $hide = $hide | append (printf $row $id (printf ":not([data-g~=\"%s\"])" $g)) }}
+            {{- end }}{{ end }}
+          </div>
+        </div>
         {{- end }}
-        </tbody>
-      </table></div>
-    </div>
+        <div class="cf-row">
+          <span class="cf-l">Данные</span>
+          <div class="cf-g">
+            {{- partial "cat/opt.html" (dict "id" "zp" "name" "zp" "type" "checkbox" "label" "Есть цена" "n" $nprice) }}
+            {{- $hide = $hide | append (printf $row "zp" ":not([data-price])") }}
+            {{- partial "cat/opt.html" (dict "id" "zv" "name" "zv" "type" "checkbox" "label" "Только проверенные" "n" $nver) }}
+            {{- $hide = $hide | append (printf $row "zv" ":not([data-v])") }}
+          </div>
+        </div>
+        <button type="reset" class="cf-reset">Сбросить фильтры</button>
+      </aside>
 
-    <div class="callout callout-note" role="note" style="max-width:var(--measure)"><p class="callout-t">Это не рейтинг</p><p>Карточки собраны из сообщений в чате сообщества и пересказаны без эмоций. Спонсоры помечены отдельно, и про них в карточке только то, что есть в базе, без рекламных обещаний. Как защищать сам сервер, в базе: <a href="/baza/set/firewall-ddos/">Firewall и DDoS</a>.</p></div>
+      <div class="cmain">
+      {{ partial "cat/top.html" "zashchita" }}
+      {{ partial "cat/pin.html" (dict "sec" "zashchita" "noun" "сервис защиты" "pages" $) }}
+
+      <div class="cres">
+        <div class="cf-g cf-sort" role="radiogroup" aria-label="Сортировка">
+          <span class="cf-l">Сначала</span>
+          {{- partial "cat/opt.html" (dict "id" "so-0" "name" "so" "label" "А–Я" "on" true) }}
+          {{- partial "cat/opt.html" (dict "id" "so-1" "name" "so" "label" "дешёвые" "cls" "so-1") }}
+          {{- partial "cat/opt.html" (dict "id" "so-2" "name" "so" "label" "свежие данные" "cls" "so-2") }}
+        </div>
+        <div class="chead" aria-hidden="true"><span>Сервис</span><span>Тип</span><span>Из РФ</span><span>Для чего</span><span>Цена от</span></div>
+        <ol class="clist" aria-label="Сервисы защиты">
+          <li class="cempty" aria-hidden="true">Под эти фильтры ничего нет. Ослабь условия или <label for="za-all">сбрось доступность</label>.</li>
+        {{- range sort $all "Title" }}
+        {{- $p := .Params.z }}{{ $x := index $X $p.id }}
+          <li class="hrow" data-k="{{ $p.kind }}" data-a="{{ $p.ru_access.state | default "unknown" }}" data-g="{{ delimit $p.good_for " " }}"{{ if $x.price_usd }} data-price{{ end }}{{ if $x.verified }} data-v{{ end }} style="--o1:{{ $x.o_price }};--o2:{{ $x.o_fresh }}">
+            <div class="r-n"><a href="{{ .RelPermalink }}"><b>{{ $p.name }}</b></a>{{ if $p.sponsor }} <small class="spon" title="Спонсор host.pink">спонсор</small>{{ end }}{{ if eq $p.data "thin" }} <small class="thin" title="В базе мало упоминаний">мало данных</small>{{ end }}{{ with $p.review }}{{ if ne .fresh "ok" }} <span class="ck ck-old">{{ if eq .fresh "dead" }}не работает{{ else }}устарело{{ end }}</span>{{ end }}{{ with .verdict }}<small class="rv-row">{{ . }}</small>{{ end }}{{ end }}</div>
+            <div><span class="pk pk-z{{ $p.kind }}">{{ partial "prot-kind.html" $p.kind }}</span>{{ with $p.levels }}<small class="r-lv">{{ delimit . " " }}</small>{{ end }}</div>
+            <div class="r-a">{{ partial "hoster-status.html" ($p.ru_access.state | default "unknown") }}{{ with $p.ru_access.date }}<small>на {{ . }}</small>{{ end }}</div>
+            <div class="r-m">{{ range $p.good_for }}<span class="chip">{{ . }}</span>{{ else }}<span class="nil">—</span>{{ end }}</div>
+            <div class="r-p">{{ with $x.price_usd }}<b>{{ if not $x.price_exact }}≈ {{ end }}{{ partial "cat/usd.html" . }}</b><small>в месяц</small>{{ else }}<span class="nil">по запросу</span>{{ end }}</div>
+          </li>
+        {{- end }}
+        </ol>
+        <p class="ccount" aria-hidden="true">Показано <b class="cnt"></b> из {{ len $all }}</p>
+      </div>
+      </div>
+      <style>{{ delimit $hide "," | safeCSS }}{display:none}</style>
+    </form>
+
+    <div class="callout callout-note" role="note" style="max-width:var(--measure)"><p class="callout-t">Это не рейтинг</p><p>Карточки собраны из сообщений в чате сообщества и пересказаны без эмоций. Спонсоры и реклама помечены отдельно, и про них в карточке только то, что есть в базе, без рекламных обещаний. Как защищать сам сервер, в базе: <a href="/baza/set/firewall-ddos/">Firewall и DDoS</a>.</p></div>
     {{ partial "sponsors.html" (dict "mode" "one" "key" .RelPermalink "section" "zashchita" "slot" "ddos" "c" "zashchita") }}
   </div>
 </div>

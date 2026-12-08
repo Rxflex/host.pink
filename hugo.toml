@@ -10,6 +10,11 @@ timeZone = "Europe/Moscow"
   description = "Справочник и сетевые тулзы для тех, кто держит серверы: доки, пинг, DNS, BGP, доступность из РФ."
   repo = "https://github.com/Rxflex/BedolagaBD"
   deepwiki = "https://deepwiki.com/Rxflex/BedolagaBD"
+  # PostHog: публичный ключ проекта (phc_…). Пустой — счётчик не подключается. Тот же ключ — в wrangler.jsonc (POSTHOG_KEY).
+  # Можно не коммитить, а задать при сборке: HUGO_PARAMS_ANALYTICS_POSTHOG=phc_…
+  [params.analytics]
+    posthog = "phc_se8iGs2d6ftaxkw236WFpjaeX9fo7pJB9modUhYmjn5G"
+    posthogui = "https://eu.posthog.com"
 
 [markup.goldmark.renderer]
   unsafe = true
@@ -44,6 +49,9 @@ timeZone = "Europe/Moscow"
     target = "content"
   [[module.mounts]]
     source = "data"
+    target = "data"
+  [[module.mounts]]
+    source = ".generated/data"
     target = "data"
   [[module.mounts]]
     source = "vendor/hostpink-registry/plugins"

@@ -1,0 +1,3 @@
+{{- /* Ссылка рекламодателя с UTM. Вызов: partial "cat/href.html" (dict "url" "https://…" "c" "hostery-pin") */ -}}
+{{- $sep := cond (strings.Contains .url "?") "&" "?" }}
+{{- return printf "%s%sutm_source=host.pink&utm_medium=catalog&utm_campaign=%s" .url $sep .c -}}

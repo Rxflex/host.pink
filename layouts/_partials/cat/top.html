@@ -1,0 +1,17 @@
+{{- /* Шапка каталога: проданный блок или тонкая строка «место свободно». Вызов: partial "cat/top.html" "hostery" */ -}}
+{{- $sec := . }}
+{{- $live := partial "cat/live.html" (index hugo.Data.promo $sec).top }}
+{{- $slot := partial "cat/slot.html" (dict "cat" $sec "slot" "top") }}
+{{- with index $live 0 }}
+<aside class="ptop" aria-label="{{ partial "cat/label.html" . }}">
+  <a href="{{ partial "cat/href.html" (dict "url" .url "c" (printf "%s-top" $sec)) }}" rel="sponsored noopener" data-ph-capture-attribute-ad="{{ (printf "%s-top" $sec) }}">
+    <span class="ptop-k">{{ partial "cat/label.html" . }}</span>
+    <span class="ptop-t">{{ .title | default .name }}</span>
+    {{- with .text }}<span class="ptop-p">{{ . }}</span>{{ end }}
+    {{- with .features }}<span class="ptop-f">{{ range . }}<span>{{ . }}</span>{{ end }}</span>{{ end }}
+    <span class="ptop-c">{{ .cta | default "Перейти" }} →</span>
+  </a>
+</aside>
+{{- else }}
+<a class="pfree" href="/reklama/#{{ $sec }}-top" data-ph-capture-attribute-ad="free-{{ $sec }}-top"><span>Шапка каталога свободна</span> один рекламодатель над списком, {{ partial "cat/usd.html" $slot.price }}/мес <b>Условия →</b></a>
+{{- end }}

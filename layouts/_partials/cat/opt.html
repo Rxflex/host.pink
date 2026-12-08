@@ -1,0 +1,4 @@
+{{- /* Кнопка фильтра без JS: input + label рядом, активное состояние — input:checked + label в catalog.css.
+  Вызов: partial "cat/opt.html" (dict "id" "hg-ru" "name" "hg" "label" "Российские" "n" 40 "on" false "type" "radio|checkbox" "cls" "so-1") */ -}}
+<input type="{{ .type | default "radio" }}" name="{{ .name }}" id="{{ .id }}" class="co{{ with .cls }} {{ . }}{{ end }}"{{ if .on }} checked{{ end }}><label for="{{ .id }}">{{ .label }}{{ with .n }} <span>{{ . }}</span>{{ end }}</label>
+{{- /**/ -}}
