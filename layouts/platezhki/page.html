@@ -3,12 +3,13 @@
 {{- $kinds := dict "white" "Белые" "grey" "Серые" "crypto" "Крипта" "telegram" "Telegram" "other" "Другие" }}
 <div class="doc">
   {{ partial "side.html" . }}
-  <div class="aside"><div class="rail">{{ partial "cat/card.html" (dict "sec" "platezhki" "slot" "payments" "v" "card" "key" .RelPermalink) }}</div></div>
+  <div class="aside">{{ partial "card-toc.html" (dict "d" $p "tail" (slice "dalshe" "Что почитать")) }}<div class="rail">{{ partial "cat/card.html" (dict "sec" "platezhki" "slot" "payments" "v" "card" "key" .RelPermalink) }}</div></div>
   <article class="article hcard">
     <ol class="crumbs" aria-label="Путь"><li><a href="/platezhki/">Платёжки</a></li><li>{{ index $kinds $p.kind | default "Прочие" }}</li></ol>
     <h1>{{ $p.name }}</h1>
     {{ with $p.aliases }}<p class="haka">Ещё называют: {{ delimit . ", " }}</p>{{ end }}
     <p class="lede">{{ $p.summary }}</p>
+    {{ partial "card-stats.html" $p }}
 
     <div class="hfacts">
       <div><span>Статус</span>{{ partial "pay-status.html" ($p.status.state | default "unknown") }}</div>
@@ -36,8 +37,8 @@
     {{ end }}
 
     <div class="dg-cmp hpc">
-      <div class="good"><p class="dg-cmp-t">Хвалят</p>{{ with $p.pros }}{{ partial "facts.html" (dict "items" . "pre" "plus") }}{{ else }}<p>Ничего конкретного.</p>{{ end }}</div>
-      <div class="bad"><p class="dg-cmp-t">Ругают</p>{{ with $p.cons }}{{ partial "facts.html" (dict "items" . "pre" "minus") }}{{ else }}<p>Ничего конкретного.</p>{{ end }}</div>
+      <div class="good" id="plyusy"><p class="dg-cmp-t">Хвалят</p>{{ with $p.pros }}{{ partial "facts.html" (dict "items" . "pre" "plus") }}{{ else }}<p>Ничего конкретного.</p>{{ end }}</div>
+      <div class="bad" id="minusy"><p class="dg-cmp-t">Ругают</p>{{ with $p.cons }}{{ partial "facts.html" (dict "items" . "pre" "minus") }}{{ else }}<p>Ничего конкретного.</p>{{ end }}</div>
     </div>
 
     {{ with $p.fees }}

@@ -3,13 +3,14 @@
 {{- $kinds := dict "proxy" "Прокси L7" "network" "Сеть L3/L4" "hosting" "Хостинг с защитой" }}
 <div class="doc">
   {{ partial "side.html" . }}
-  <div class="aside"><div class="rail">{{ partial "cat/card.html" (dict "sec" "zashchita" "slot" "ddos" "v" "card" "key" .RelPermalink) }}</div></div>
+  <div class="aside">{{ partial "card-toc.html" (dict "d" $p "tail" (slice "proverit" "Проверить самому")) }}<div class="rail">{{ partial "cat/card.html" (dict "sec" "zashchita" "slot" "ddos" "v" "card" "key" .RelPermalink) }}</div></div>
   <article class="article hcard">
     <ol class="crumbs" aria-label="Путь"><li><a href="/zashchita/">Защита от DDoS</a></li><li>{{ index $kinds $p.kind | default "Прочее" }}</li></ol>
     <h1>{{ $p.name }}</h1>
     {{ with $p.aliases }}<p class="haka">Ещё называют: {{ delimit . ", " }}</p>{{ end }}
     {{ if $p.sponsor }}<p class="spon-note">Спонсор host.pink. В карточке только то, что есть в базе сообщества, рекламные обещания сервиса сюда не попадают.</p>{{ end }}
     <p class="lede">{{ $p.summary }}</p>
+    {{ partial "card-stats.html" $p }}
 
     <div class="hfacts">
       <div><span>Из РФ</span>{{ partial "hoster-status.html" ($p.ru_access.state | default "unknown") }}</div>
@@ -35,8 +36,8 @@
     {{ end }}
 
     <div class="dg-cmp hpc">
-      <div class="good"><p class="dg-cmp-t">Хвалят</p>{{ with $p.pros }}{{ partial "facts.html" (dict "items" . "pre" "plus") }}{{ else }}<p>Ничего конкретного.</p>{{ end }}</div>
-      <div class="bad"><p class="dg-cmp-t">Ругают</p>{{ with $p.cons }}{{ partial "facts.html" (dict "items" . "pre" "minus") }}{{ else }}<p>Ничего конкретного.</p>{{ end }}</div>
+      <div class="good" id="plyusy"><p class="dg-cmp-t">Хвалят</p>{{ with $p.pros }}{{ partial "facts.html" (dict "items" . "pre" "plus") }}{{ else }}<p>Ничего конкретного.</p>{{ end }}</div>
+      <div class="bad" id="minusy"><p class="dg-cmp-t">Ругают</p>{{ with $p.cons }}{{ partial "facts.html" (dict "items" . "pre" "minus") }}{{ else }}<p>Ничего конкретного.</p>{{ end }}</div>
     </div>
 
     {{ with $p.prices }}

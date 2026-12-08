@@ -14,7 +14,7 @@
     {{- end }}
     {{- if ne $slot "payments" }}<div class="rail">{{ partial "adslot.html" (dict "slot" $slot "v" "card") }}</div>{{ end }}
   </div>
-  <article class="article">
+  <article class="article{{ if eq .Section "gaidy" }} guide{{ end }}">
     {{ partial "crumbs.html" . }}
     <h1>{{ .Title }}</h1>
     {{ with .Params.lede }}<p class="lede">{{ . }}</p>{{ end }}

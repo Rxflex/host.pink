@@ -6,7 +6,7 @@ import { gzipSync } from "node:zlib";
 
 const PUB = new URL("../public/", import.meta.url).pathname.replace(/^\/([A-Z]:)/, "$1");
 const HTML_BUDGET = 30 * 1024; // gzip
-const CSS_BUDGET = 14 * 1024;  // gzip; один файл на весь сайт, кэш immutable
+const CSS_BUDGET = 15 * 1024;  // gzip; один файл на весь сайт, кэш immutable (было 14: +шапка-таблица и досье)
 const errors = [];
 let pages = 0, biggest = { size: 0, file: "" };
 

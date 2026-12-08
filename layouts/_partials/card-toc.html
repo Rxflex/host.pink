@@ -1,0 +1,16 @@
+{{- /* Оглавление досье в правой колонке: разделы карточки с числом пунктов. Вызов: partial "card-toc.html" (dict "d" $h "tail" (slice "proverit" "Проверить самому")) */ -}}
+{{- $d := .d }}
+{{- $rows := slice }}
+{{- with $d.review }}{{ $rows = $rows | append (dict "id" "razbor" "t" "Разбор host.pink" "n" 0) }}{{ end }}
+{{- with $d.official }}{{ $rows = $rows | append (dict "id" "sayt" "t" "С официального сайта" "n" (len (.facts | default slice))) }}{{ end }}
+{{- $rows = $rows | append (dict "id" "plyusy" "t" "Хвалят" "n" (len ($d.pros | default slice))) }}
+{{- $rows = $rows | append (dict "id" "minusy" "t" "Ругают" "n" (len ($d.cons | default slice))) }}
+{{- with $d.prices }}{{ $rows = $rows | append (dict "id" "ceny" "t" "Цены" "n" (len .)) }}{{ end }}
+{{- with $d.fees }}{{ $rows = $rows | append (dict "id" "komissii" "t" "Комиссии" "n" (len .)) }}{{ end }}
+{{- with $d.requirements }}{{ $rows = $rows | append (dict "id" "podklyuchenie" "t" "Подключение" "n" (len .)) }}{{ end }}
+{{- with $d.timeline }}{{ $rows = $rows | append (dict "id" "hronologiya" "t" "Что случалось" "n" (len .)) }}{{ end }}
+{{- with .tail }}{{ $rows = $rows | append (dict "id" (index . 0) "t" (index . 1) "n" 0) }}{{ end }}
+<details class="toc dtoc" open>
+  <summary>В досье</summary>
+  <ol>{{ range $rows }}<li><a href="#{{ .id }}"><span>{{ .t }}</span>{{ with .n }}<b>{{ . }}</b>{{ end }}</a></li>{{ end }}</ol>
+</details>
