@@ -22,7 +22,8 @@
   ],
   "ai": { "binding": "AI", "remote": true },
   "routes": [{ "pattern": "host.pink", "custom_domain": true }],
-  "vars": { "AI_MODEL": "@cf/meta/llama-4-scout-17b-16e-instruct" },
+  // POSTHOG_KEY — публичный ключ проекта PostHog (phc_…), тот же, что в hugo.toml; пустой — аналитика выключена
+  "vars": { "AI_MODEL": "@cf/meta/llama-4-scout-17b-16e-instruct", "POSTHOG_KEY": "phc_se8iGs2d6ftaxkw236WFpjaeX9fo7pJB9modUhYmjn5G", "POSTHOG_HOST": "https://eu.i.posthog.com" },
   "observability": { "enabled": true, "head_sampling_rate": 0.1 },
   // Локальная разработка без аккаунта Cloudflare: всё, кроме ИИ (он бывает только удалённым)
   "env": {
@@ -35,7 +36,8 @@
         { "name": "RL_AI", "namespace_id": "1002", "simple": { "limit": 3, "period": 60 } },
     { "name": "RL_BENCH", "namespace_id": "1003", "simple": { "limit": 5, "period": 60 } }
       ],
-      "vars": { "AI_MODEL": "@cf/meta/llama-4-scout-17b-16e-instruct" }
+      // локально аналитика выключена, чтобы не мусорить в боевом проекте PostHog
+      "vars": { "AI_MODEL": "@cf/meta/llama-4-scout-17b-16e-instruct", "POSTHOG_KEY": "", "POSTHOG_HOST": "https://eu.i.posthog.com" }
     }
   }
 }

@@ -1,5 +1,6 @@
 // host.pink: статика отдаётся сама, сюда приходит только то, чего нет в ассетах
 import { colorOk, homeGuide, paint } from "./ansi";
+import { endpointOf, posthogProxy, tracker } from "./analytics";
 import { askPage } from "./ask";
 import { benchDelete, benchList, benchPage, benchPost } from "./bench";
 import { calcPage } from "./calc";
@@ -45,8 +46,11 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
       else u.searchParams.set("json", "");
       return route(new Request(u, { headers: { "cf-connecting-ip": ip, "user-agent": "host.pink-mcp/1.0", "x-hp-colo": String(req.cf?.colo ?? ""), accept } }), env, ctx);
     };
-    return handleMcp(req, call, () => mcpPage(env, req));
+    return handleMcp(req, call, () => mcpPage(env, req), tracker(env, req, ctx));
   }
+
+  // PostHog через наш домен: счётчик на страницах ходит сюда, а не на posthog.com
+  if (path.startsWith("/ph/")) return posthogProxy(env, req, path);
 
   // hostpink bench: клиент шлёт отчёт POST'ом, страница /b/<id> публичная
   if (path === "/bench" && req.method === "POST") return benchPost(env, req, ctx);
@@ -145,7 +149,14 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
 export default {
   async fetch(req, env, ctx): Promise<Response> {
     try {
-      return await route(req, env, ctx);
+      const res = await route(req, env, ctx);
+      // curl и скрипты: в браузерной аналитике их не видно, считаем на сервере. Внутренние вызовы из MCP не считаем.
+      const url = new URL(req.url);
+      const mode = modeOf(req, url);
+      if (mode !== "html" && !url.pathname.startsWith("/mcp") && !url.pathname.startsWith("/ph/") && !(req.headers.get("user-agent") ?? "").startsWith("host.pink-mcp")) {
+        tracker(env, req, ctx)("api_request", { mode, endpoint: endpointOf(url.pathname), status: res.status });
+      }
+      return res;
     } catch (e) {
       const url = new URL(req.url);
       return bad(env, req, modeOf(req, url), "Что-то упало", `${errText(e)}. Обнови страницу через минуту, а если не поможет — значит, упал источник данных, не мы. Наверное.`, undefined, 502);

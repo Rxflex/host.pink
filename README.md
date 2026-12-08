@@ -1,12 +1,12 @@
 # host.pink
 
-Справочник и сетевые тулзы для тех, кто держит серверы. Ноль клиентского JS, хостинг на бесплатном Cloudflare.
+Справочник и сетевые тулзы для тех, кто держит серверы. Всё работает без клиентского JS (единственный скрипт — счётчик посещений), хостинг на бесплатном Cloudflare.
 
 - **Доки** — Hugo, статика через Workers Static Assets (бесплатно и без лимитов). Контент: [BedolagaBD](https://github.com/Rxflex/BedolagaBD) (submodule, CC BY-SA 4.0) + свои гайды в `content/`.
 - **Тулзы** — Worker (`worker/src`): досье IP/домена/ASN/префикса, DNS, TCP-пинг, проверка из стран через [Globalping](https://globalping.io) (фоллбек — эдж Cloudflare). HTML для браузера, цветной текст для curl (`curl host.pink` — гайд), `?json` для скриптов.
 - **Поиск** — D1 + FTS5, индекс собирается из markdown (`scripts/build-search.mjs`).
 - **ИИ** — Workers AI поверх того же индекса, ответ стримится HTML-ом. Кончился дневной лимит — отправляем на DeepWiki.
-- **Каталоги** — хостеры, платёжки, защита от DDoS: карточки в `data/*/`, у каждого факта дата и пруф. Газета «Розовый вестник» (`data/gazeta/`) и словарь терминов с подсказками без JS (`data/glossary.json`).
+- **Каталоги** — хостеры, платёжки, защита от DDoS: карточки в `data/*/`, у каждого факта дата и пруф. Фильтры слева (страна и регион, цена в $, доступность из РФ, методы приёма, комиссия, автосписания…) и сортировка работают на чистом CSS (`:has()`, `order`, счётчики), см. «Каталоги» ниже. Газета «Розовый вестник» (`data/gazeta/`) и словарь терминов с подсказками без JS (`data/glossary.json`).
 - **hostpink** — TUI на Go (`tui/`): `curl -fsSL host.pink/tui | sh` или `irm host.pink/tui | iex`. Тулзы, база и плагины сообщества из реестра [hostpink-registry](https://github.com/Rxflex/hostpink-registry) (submodule).
 
 ## MCP
@@ -26,7 +26,7 @@ npm run dev:local     # всё, кроме ИИ, без аккаунта Cloudfl
 npm run dev:site      # только статика с hugo server
 ```
 
-`npm run build` = импорт BedolagaBD → QR для донатов → зеркало реестра плагинов → сборка hostpink под 8 платформ (нужен Go 1.26+) → Hugo → подсказки словаря → llms.txt → проверка, что в `public/` нет ни строчки JS.
+`npm run build` = импорт BedolagaBD → поля для фильтров каталогов → QR для донатов → зеркало реестра плагинов → сборка hostpink под 8 платформ (нужен Go 1.26+) → Hugo → подсказки словаря → llms.txt → проверка, что в `public/` нет JS, кроме счётчика посещений.
 
 TUI отдельно: `npm run tui:test` (vet и тесты), `npm run tui` (бинарники в `.generated/static/dl/`). Запуск против локального сайта: `HOSTPINK_SITE=http://127.0.0.1:8787 go run ./tui`.
 
@@ -53,6 +53,46 @@ npx wrangler secret put GLOBALPING_TOKEN
 
 Дальше деплоит GitHub Actions (`.github/workflows/deploy.yml`): нужны секреты `CLOUDFLARE_API_TOKEN` (права Workers Scripts, D1, Workers AI) и `CLOUDFLARE_ACCOUNT_ID`. По понедельникам workflow сам подтягивает свежую BedolagaBD и переиндексирует поиск.
 
+## Каталоги
+
+`scripts/build-catalog.mjs` считает из карточек то, что нужно фильтрам: регион по странам, минимальную месячную цену в долларах (евро, рубли, фунты и юани — по ориентировочному курсу из `RATES`), минимальную комиссию платёжки, ключи сортировки. Результат — `.generated/data/catalog.json`, Hugo видит его как `hugo.Data.catalog`. Карточки в `data/*/` скрипт не меняет.
+
+Фильтры — радиокнопки и чекбоксы внутри `<form>`: активная кнопка красится через `input:checked + label`, а правила «спрятать строку» шаблон раздела генерирует по данным в инлайновый `<style>` (`.hcat:has(#hc-NL:checked) .hrow:not([data-c~=NL])`). Сортировка — `order` из `--o1`/`--o2`, «Показано N» — CSS-счётчик, «Сбросить» — `<button type=reset>`. Стили — `assets/css/catalog.css`, грузится только на страницах каталогов.
+
+Новая страна в карточке хостера: код в `data/countries.json` и в `REGIONS` в `build-catalog.mjs` (скрипт предупредит, если забыть).
+
+## Реклама в каталогах
+
+Прайс и описания мест — `data/reklama.json` (страница `/reklama/`, цены в долларах). Проданные места — `data/promo.json`:
+
+```json
+{
+  "hostery": {
+    "top":   [{ "name": "Host", "url": "https://…", "title": "VPS от $3", "text": "до 160 знаков", "features": ["10 Гбит/с"], "cta": "Выбрать", "until": "2027-01-31", "erid": "…" }],
+    "pin":   [{ "id": "aeza", "name": "Aeza", "url": "https://…", "text": "строка предложения", "price": "от $6.5", "tags": ["RU", "DE"], "until": "2027-01-31" }],
+    "geo":   [{ "country": "NL", "name": "Host", "url": "https://…", "title": "…", "text": "…", "price": "от $3/мес", "until": "2027-01-31" }],
+    "cards": [{ "name": "Host", "url": "https://…", "title": "…", "text": "…", "features": [], "cta": "…", "until": "2027-01-31" }]
+  },
+  "platezhki": { "top": [], "pin": [], "cards": [] },
+  "zashchita": { "top": [], "pin": [], "cards": [] }
+}
+```
+
+- `top` — шапка над списком, `pin` — закреп над списком (до `places` из прайса; `id` — карточка рекламодателя в каталоге, если есть), `geo` — спонсор страны (показывается, когда в фильтре выбрана эта страна), `cards` — блок сбоку и в конце карточек раздела (несколько — чередуются по хешу адреса).
+- `until` — последний день показа включительно: сайт собирается каждый день, и истёкшее размещение пропадает само. Пока место не продано, на нём приглашение со ссылкой на `/reklama/`.
+- Ссылки получают `rel="sponsored"`, UTM (`utm_medium=catalog`, `utm_campaign=<раздел>-<место>`) и `data-ph-capture-attribute-ad` — клики по рекламе видны в PostHog по свойству `ad`.
+
+## Аналитика
+
+[PostHog](https://posthog.com) (EU Cloud, бесплатно до 1M событий в месяц). Ключ проекта публичный: `params.analytics.posthog` в `hugo.toml` и `POSTHOG_KEY` в `wrangler.jsonc` (в `env.local` пустой, чтобы разработка не писала в боевой проект).
+
+- **Страницы:** `assets/js/a.js` — единственный скрипт на сайте (check-nojs пропускает только его). Все запросы PostHog идут через `/ph/*` на нашем домене (прокси в `worker/src/analytics.ts`): блокировщики и сетевые фильтры их не режут. Cookies нет (`persistence: localStorage`), записи сессий и опросы выключены, профили не создаются.
+- **MCP:** Worker шлёт `mcp_request` (initialize, tools/list…) и `mcp_tool_call` (тулза, клиент и его версия, версия протокола, успех, время ответа).
+- **curl и скрипты:** `api_request` для текстовых и JSON-ответов — тема запроса (`ip`, `host`, `asn`, `dns`, `check`…), режим и статус, без самих адресов и доменов.
+- Серверные события анонимны: `distinct_id` — хеш IP + User-Agent + дня, вместо IP — только страна и ASN от Cloudflare.
+
+Квота: каждое событие со страницы — запрос к Worker'у через `/ph/` (PostHog шлёт их пачками). Если суточные 100k запросов Workers Free начнут заканчиваться, либо переходить на Workers Paid ($5/мес), либо в `a.js` поставить `api_host: "https://eu.i.posthog.com"` и добавить этот хост в CSP (`static/_headers`).
+
 ## Спонсоры
 
 Всё в `data/sponsors.json`: его читают и Hugo, и Worker. Где показываются:
@@ -75,6 +115,7 @@ npx wrangler secret put GLOBALPING_TOKEN
 | Globalping | 250 проб/час (500 с токеном) | `/check` — 12 проб, досье домена — 5; одинаковые проверки кешируются на 2 минуты |
 | D1 | 5M чтений/день | один запрос на поиск |
 | Workers AI | 10k нейронов/день | кеш ответов на сутки, 3 вопроса/мин с IP |
+| PostHog | 1M событий/мес | просмотры, клики, MCP и API; через `/ph/` тратит запросы Worker'а |
 
 ## Лицензии и авторство
 

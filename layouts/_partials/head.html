@@ -13,6 +13,8 @@
 <link rel="stylesheet" href="{{ $css.RelPermalink }}">
 {{- with .Params.css }}{{ $extra := resources.Get (printf "css/%s.css" .) | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $extra.RelPermalink }}">{{ end }}
+{{- with site.Params.analytics.posthog }}{{ $a := resources.Get "js/a.js" | resources.ExecuteAsTemplate "a.js" site | minify | fingerprint }}
+<script src="{{ $a.RelPermalink }}" defer></script>{{ end }}
 {{- if ne .Layout "shell" }}
 <link rel="canonical" href="{{ .Permalink }}">
 <meta property="og:title" content="{{ $title }}">

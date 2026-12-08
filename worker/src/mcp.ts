@@ -2,6 +2,7 @@
 // Понимает и новую stateless-схему (2026-07-28: server/discover, версия в каждом запросе),
 // и классическую (initialize, 2025-03-26 … 2025-11-25). Тулзы вызывают те же обработчики, что и сайт, в JSON-режиме.
 import { adContact } from "./ads";
+import type { Track } from "./analytics";
 import { json } from "./shell";
 
 const LATEST = "2026-07-28";
@@ -164,7 +165,7 @@ function withCors(r: Response) {
   return new Response(r.body, { status: r.status, headers: h });
 }
 
-export async function handleMcp(req: Request, call: Call, humanPage: () => Promise<Response>): Promise<Response> {
+export async function handleMcp(req: Request, call: Call, humanPage: () => Promise<Response>, track: Track = () => {}): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.method === "GET") {
     // браузеру — страница с инструкцией; MCP-клиенту, который хочет SSE-поток, — 405: потоков у нас нет
@@ -193,6 +194,10 @@ export async function handleMcp(req: Request, call: Call, humanPage: () => Promi
   }
   const cache = (ttlMs: number) => (modern ? { resultType: "complete", ttlMs, cacheScope: "public" } : {});
 
+  const client = params.clientInfo ?? params?._meta?.["io.modelcontextprotocol/clientInfo"] ?? {};
+  const base = { method: msg.method, protocol: version || String(params.protocolVersion ?? ""), client: client.name ?? null, client_version: client.version ?? null };
+  if (msg.method !== "tools/call") track("mcp_request", base);
+
   switch (msg.method) {
     case "initialize": {
       const asked = String(params.protocolVersion ?? "");
@@ -219,13 +224,22 @@ export async function handleMcp(req: Request, call: Call, humanPage: () => Promi
       return rpc(msg.id, { tools: listTools(), ...cache(3600000) });
     case "tools/call": {
       const tool = TOOLS.find((t) => t.name === params.name);
-      if (!tool) return rpcError(msg.id, -32602, `Unknown tool: ${params.name}`);
+      const t0 = Date.now();
+      const done = (ok: boolean, extra: Record<string, unknown> = {}) => track("mcp_tool_call", { ...base, tool: params.name ?? null, ok, ms: Date.now() - t0, ...extra });
+      if (!tool) {
+        done(false, { error: "unknown_tool" });
+        return rpcError(msg.id, -32602, `Unknown tool: ${params.name}`);
+      }
       const args = (params.arguments ?? {}) as Json;
       const missing = ((tool.inputSchema.required as string[]) ?? []).filter((k) => args[k] === undefined || args[k] === "");
-      if (missing.length) return rpc(msg.id, toolResult(modern, `Missing required argument: ${missing.join(", ")}`, undefined, true));
+      if (missing.length) {
+        done(false, { error: "missing_args" });
+        return rpc(msg.id, toolResult(modern, `Missing required argument: ${missing.join(", ")}`, undefined, true));
+      }
       try {
         const res = await call(tool.path(args), tool.raw ? "text/plain" : "application/json");
         const body = await res.text();
+        done(res.ok, { status: res.status });
         if (tool.raw) return rpc(msg.id, toolResult(modern, body, undefined, !res.ok));
         let data: unknown;
         try {
@@ -236,6 +250,7 @@ export async function handleMcp(req: Request, call: Call, humanPage: () => Promi
         const isErr = !res.ok;
         return rpc(msg.id, toolResult(modern, data ? JSON.stringify(data, null, 1) : body, data && typeof data === "object" && !Array.isArray(data) ? (data as Json) : undefined, isErr));
       } catch (e) {
+        done(false, { error: "exception" });
         return rpc(msg.id, toolResult(modern, `host.pink error: ${e instanceof Error ? e.message : String(e)}`, undefined, true));
       }
     }

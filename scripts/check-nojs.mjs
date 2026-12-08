@@ -1,4 +1,5 @@
-// CI-страж: в public/ не должно быть исполняемого JS, а страницы — укладываться в бюджет
+// CI-страж: в public/ не должно быть исполняемого JS, кроме счётчика посещений (/a.min.<hash>.js),
+// а страницы — укладываться в бюджет. Счётчик ничего не делает со страницей: всё работает и без него.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { gzipSync } from "node:zlib";
@@ -15,13 +16,16 @@ function walk(dir) {
     if (statSync(p).isDirectory()) { walk(p); continue; }
     const rel = relative(PUB, p).replaceAll("\\", "/");
     if (rel.startsWith("_shot")) continue;
-    if (/\.(m?js|wasm)$/.test(name)) errors.push(`${rel}: JS-файл в сборке`);
+    const COUNTER = /^a\.min\.[0-9a-f]{64}\.js$/;
+    if (/\.(m?js|wasm)$/.test(name) && !COUNTER.test(rel)) errors.push(`${rel}: JS-файл в сборке`);
     if (name.endsWith(".html")) {
       pages++;
       const html = readFileSync(p, "utf8");
       // speculationrules — JSON-подсказка браузеру, не код
       for (const m of html.matchAll(/<script\b([^>]*)>/gi)) {
-        if (!/type=["']?speculationrules/i.test(m[1])) errors.push(`${rel}: <script${m[1]}>`);
+        if (/type=["']?speculationrules/i.test(m[1])) continue;
+        if (/^\s+src=["']?\/a\.min\.[0-9a-f]{64}\.js["']?\s+defer\s*$/i.test(m[1])) continue; // счётчик посещений
+        errors.push(`${rel}: <script${m[1]}>`);
       }
       if (/\son[a-z]+=["']/i.test(html.replace(/<pre[\s\S]*?<\/pre>|<code[\s\S]*?<\/code>/g, ""))) errors.push(`${rel}: inline-обработчик on*=`);
       if (/href=["']?javascript:/i.test(html)) errors.push(`${rel}: javascript: ссылка`);
@@ -42,4 +46,4 @@ if (errors.length) {
   console.error(errors.map((e) => "  ✗ " + e).join("\n"));
   process.exit(1);
 }
-console.log("check-nojs: ни строчки JS");
+console.log("check-nojs: ни строчки JS, кроме счётчика посещений");
