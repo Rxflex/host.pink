@@ -1,7 +1,11 @@
 {{- $name := .Attributes.name | default .Attributes.title }}
 {{- $lang := .Type | default "text" }}
 {{- $oneLine := and (in (slice "sh" "bash" "shell" "console" "zsh") $lang) (not (strings.Contains (strings.TrimSpace .Inner) "\n")) }}
-{{- $hl := transform.Highlight .Inner $lang (.Options | default "") }}
+{{- /* блок от трёх строк получает номера, и каждый номер — ссылка на строку: #k2-5 = блок 2, строка 5 */ -}}
+{{- $lines := len (split (strings.TrimRight "\n" .Inner) "\n") }}
+{{- $opts := .Options | default dict }}
+{{- if and (not $oneLine) (ge $lines 3) }}{{ $opts = merge (dict "lineNos" "inline" "anchorLineNos" true "lineAnchors" (printf "k%d" (add .Ordinal 1))) $opts }}{{ end }}
+{{- $hl := transform.Highlight .Inner $lang $opts }}
 {{- if $name }}
 <div class="code"><div class="code-name"><span>{{ $name }}</span><span>{{ $lang }}</span></div>{{ $hl }}</div>
 {{- else if $oneLine }}

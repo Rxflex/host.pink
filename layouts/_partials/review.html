@@ -1,7 +1,7 @@
 {{- /* Разбор host.pink и факты с официального сайта. Вызов: partial "review.html" (dict "r" .review "o" .official) */ -}}
 {{- with .r }}
 <section class="rv" aria-labelledby="razbor">
-  <h2 id="razbor">Разбор host.pink</h2>
+  <h2 id=""><a class="anchor" href="#" aria-hidden="true" tabindex="-1">#</a>Разбор host.pink</h2>
   {{ with .verdict }}<p class="rv-verdict">{{ . }}</p>{{ end }}
   {{ with .text }}<div class="rv-text">{{ . | markdownify }}</div>{{ end }}
   {{ if or .for .against }}
@@ -15,8 +15,8 @@
 {{- end }}
 {{- with .o }}
 <section class="rv-site" aria-labelledby="sayt">
-  <h2 id="sayt">С официального сайта</h2>
-  {{ with .facts }}<ul class="hlist-plain">{{ range . }}<li>{{ .text }} <a class="src" href="{{ .url }}" rel="nofollow noopener" target="_blank" title="Страница, где это написано">сайт</a></li>{{ end }}</ul>{{ end }}
+  <h2 id=""><a class="anchor" href="#" aria-hidden="true" tabindex="-1">#</a>С официального сайта</h2>
+  {{ with .facts }}<ol class="facts">{{ range $i, $f := . }}{{ $id := printf "site-%d" (add $i 1) }}<li id="{{ $id }}" class="fact"><p class="fact-t">{{ $f.text }}</p><p class="fact-m"><a class="src" href="{{ $f.url }}" rel="nofollow noopener" target="_blank" title="Страница, где это написано">сайт</a></p><a class="pin" href="#{{ $id }}" aria-label="Ссылка на этот пункт">#</a></li>{{ end }}</ol>{{ end }}
   {{ with .unavailable }}<p class="rv-meta">Сайт проверить не удалось: {{ . }}</p>{{ end }}
   <p class="rv-meta">Проверено {{ (time.AsTime .checked).Format "02.01.2006" }}{{ with .url }} на <a href="{{ . }}" rel="nofollow noopener">{{ strings.TrimSuffix "/" (strings.TrimPrefix "www." (strings.TrimPrefix "http://" (strings.TrimPrefix "https://" .))) }}</a>{{ end }}. Цены и правила меняются, перед оплатой сверься с сайтом.</p>
 </section>

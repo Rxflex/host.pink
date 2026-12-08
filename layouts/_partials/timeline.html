@@ -1,0 +1,7 @@
+{{- /* Хронология карточки: якорь на каждое событие по дате, #2026-12-07 (вторая веха того же дня — #2026-12-07-2) */ -}}
+{{- $seen := dict }}
+<ol class="htl">
+{{- range .items }}{{ $d := .date | default "x" }}{{ $k := add (index $seen $d | default 0) 1 }}{{ $seen = merge $seen (dict $d $k) }}{{ $id := cond (gt $k 1) (printf "%s-%d" $d $k) $d }}
+<li id="{{ $id }}" class="fact{{ if eq .check "outdated" }} is-old{{ end }}"><time datetime="{{ .date }}">{{ $dd := split (.date | default "") "-" }}{{ if eq (len $dd) 3 }}{{ index $dd 2 }}.{{ index $dd 1 }}.{{ index $dd 0 }}{{ else if eq (len $dd) 2 }}{{ index $dd 1 }}.{{ index $dd 0 }}{{ else }}{{ .date }}{{ end }}</time><span>{{ .text }} {{ partial "proof.html" (dict "proof" .proof "date" "пруф" "via" .via) }}{{ partial "check.html" . }}</span><a class="pin" href="#{{ $id }}" aria-label="Ссылка на это событие">#</a></li>
+{{- end }}
+</ol>
