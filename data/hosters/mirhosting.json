@@ -7,10 +7,12 @@
     "Stark Industries"
   ],
   "group": "foreign",
-  "site": "",
+  "site": "https://mirhosting.com",
   "countries": [
     "NL",
-    "DE"
+    "DE",
+    "US",
+    "IN"
   ],
   "asn": [],
   "summary": "Хостинг-провайдер со стойками в дата-центре nLighten, на которых работали многие мелкие хостеры с русскоязычной аудиторией (VDSina, mchost, UFO, The.Hosting и другие). В начале июня 2026 nLighten обесточил и отключил его оборудование в Нидерландах и Германии, а в чате сообщали об изъятии более 800 серверов налоговой полицией FIOD.",
@@ -76,7 +78,7 @@
     "/baza/tspu/hronologiya/"
   ],
   "official": {
-    "checked": "2026-09-24",
+    "checked": "2026-12-08",
     "url": "https://mirhosting.com",
     "facts": [
       {
@@ -98,6 +100,14 @@
       {
         "text": "В ленте новостей после 02.06.2026 ничего нет: ни про nLighten, ни про восстановление",
         "url": "https://mirhosting.com/news"
+      },
+      {
+        "text": "Bare metal: локации Нью-Йорк, Нью-Джерси, Амстердам, Франкфурт; публичных цен нет, подбор конфигурации через менеджера",
+        "url": "https://mirhosting.com/bare-metal"
+      },
+      {
+        "text": "Колокейшн: Unmanaged — 360 € (или 360 $) за кВт, 1 Гбит/с IP-транзит включён; на странице названы Амстердам, Франкфурт, Нью-Йорк, Мумбаи",
+        "url": "https://mirhosting.com/colocation-pricing"
       }
     ]
   },

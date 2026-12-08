@@ -6,13 +6,26 @@
     "ОВХ"
   ],
   "group": "foreign",
-  "site": "",
+  "site": "https://www.ovhcloud.com",
   "countries": [
     "PL",
     "DE",
     "CH",
     "AT",
-    "CZ"
+    "CZ",
+    "FR",
+    "GB",
+    "CA",
+    "IT",
+    "SG",
+    "AU",
+    "IN",
+    "NL",
+    "ES",
+    "BE",
+    "SE",
+    "BG",
+    "IE"
   ],
   "asn": [
     16276
@@ -24,7 +37,22 @@
     "date": "21.08.2026",
     "proof": "https://t.me/c/2941121338/1159974"
   },
-  "prices": [],
+  "prices": [
+    {
+      "text": "VPS-1: 2 vCore / 4 ГБ / 40 ГБ NVMe, 500 Мбит/с, безлимитный трафик — 3,81 €/мес без НДС",
+      "date": "08.12.2026",
+      "proof": "https://www.ovhcloud.com/en-ie/vps/",
+      "via": "сайт ovhcloud.com",
+      "check": "confirmed"
+    },
+    {
+      "text": "VPS-2: 4 vCore / 8 ГБ / 75 ГБ NVMe, 1 Гбит/с, безлимитный трафик — 7,21 €/мес без НДС",
+      "date": "08.12.2026",
+      "proof": "https://www.ovhcloud.com/en-ie/vps/",
+      "via": "сайт ovhcloud.com",
+      "check": "confirmed"
+    }
+  ],
   "good_for": [],
   "avoid_for": [],
   "pros": [
@@ -178,7 +206,7 @@
     "/baza/hronologiya/2026-08/"
   ],
   "official": {
-    "checked": "2026-09-24",
+    "checked": "2026-12-08",
     "url": "https://www.ovhcloud.com",
     "facts": [
       {
@@ -196,6 +224,14 @@
       {
         "text": "В особых условиях VPS VPN, прокси и Tor не упомянуты; клиент не должен вредить репутации IP хост-сервера",
         "url": "https://contract.eu.ovhapis.com/1.0/pdf/Conditions_Particulieres_VPS-we.pdf"
+      },
+      {
+        "text": "Локации VPS 2027 в публичном каталоге: Гравлин, Страсбург, Рубе (FR), Германия, Лондон, Варшава, Милан, Богарнуа (CA), Сингапур, Сидней, Мумбаи; Local Zones — Амстердам, Брюссель, Вена, Цюрих, Прага, София, Стокгольм, Мадрид, Марсель, Дублин",
+        "url": "https://eu.api.ovh.com/1.0/order/catalog/public/vps?ovhSubsidiary=IE"
+      },
+      {
+        "text": "В Азиатско-Тихоокеанском регионе (Мумбаи, Сингапур, Сидней) трафик VPS лимитирован: 500 ГБ на VPS-1, 1 ТБ на VPS-2/3, сверх — 10 Мбит/с",
+        "url": "https://www.ovhcloud.com/en-ie/vps/"
       }
     ]
   },

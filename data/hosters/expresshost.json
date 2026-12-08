@@ -46,6 +46,27 @@
       "proof": "https://t.me/c/2941121338/1176488",
       "check": "unverified",
       "check_note": "одно сообщение 23.08"
+    },
+    {
+      "text": "PL-R9-1 (Варшава): 1 vCPU Ryzen 9950X/7950X / 2 ГБ DDR5 / 10 ГБ NVMe, порт 5 Гбит/с — 2,79 $/мес",
+      "date": "08.12.2026",
+      "proof": "https://expresshost.org/locations/pl",
+      "via": "сайт expresshost.org",
+      "check": "confirmed"
+    },
+    {
+      "text": "DE-R9-1 (Франкфурт): 1 vCPU / 2 ГБ DDR5 / 10 ГБ NVMe — 3,14 $/мес",
+      "date": "08.12.2026",
+      "proof": "https://expresshost.org/locations/de",
+      "via": "сайт expresshost.org",
+      "check": "confirmed"
+    },
+    {
+      "text": "NL-R9-1 (Амстердам): 1 vCPU / 2 ГБ DDR5 / 10 ГБ NVMe, порт 10 Гбит/с — 3,32 $/мес",
+      "date": "08.12.2026",
+      "proof": "https://expresshost.org/locations/nl",
+      "via": "сайт expresshost.org",
+      "check": "confirmed"
     }
   ],
   "good_for": [],
@@ -284,7 +305,7 @@
     "/baza/paneli/marzban-3x-ui/"
   ],
   "official": {
-    "checked": "2026-09-24",
+    "checked": "2026-12-08",
     "url": "https://expresshost.org",
     "facts": [
       {
@@ -310,6 +331,10 @@
       {
         "text": "Оферта: хостер вправе менять IP, подсети, ASN и ДЦ; доступ из любой страны не гарантирует, в т. ч. при блокировках операторами",
         "url": "https://wiki.expresshost.org/hc/wiki/articles/1770685194-"
+      },
+      {
+        "text": "Локации VPS: Амстердам (от 3,32 $), Франкфурт (от 3,14 $), Варшава (от 2,79 $), Таллин (от 4,34 $) за месяц",
+        "url": "https://expresshost.org/"
       }
     ]
   },

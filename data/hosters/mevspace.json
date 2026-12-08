@@ -22,7 +22,22 @@
     "date": "15.06.2026",
     "proof": "https://t.me/c/2941121338/698151"
   },
-  "prices": [],
+  "prices": [
+    {
+      "text": "VPS Cloud General Purpose: 2 vCPU Xeon / 4 ГБ / 80 ГБ SSD, безлимит 500 Мбит/с — 12,00 €/мес без НДС",
+      "date": "08.12.2026",
+      "proof": "https://mevspace.com/vps-cloud",
+      "via": "сайт mevspace.com",
+      "check": "confirmed"
+    },
+    {
+      "text": "VPS Cloud High Compute: 2 vCPU AMD / 4 ГБ / 60 ГБ SSD, безлимит 500 Мбит/с — 19,90 €/мес без НДС",
+      "date": "08.12.2026",
+      "proof": "https://mevspace.com/vps-cloud",
+      "via": "сайт mevspace.com",
+      "check": "confirmed"
+    }
+  ],
   "good_for": [],
   "avoid_for": [],
   "pros": [
@@ -99,7 +114,7 @@
     "/baza/hronologiya/2026-07/"
   ],
   "official": {
-    "checked": "2026-09-24",
+    "checked": "2026-12-08",
     "url": "https://mevspace.com",
     "facts": [
       {

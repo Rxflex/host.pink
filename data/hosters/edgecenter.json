@@ -51,7 +51,7 @@
     "/baza/tspu/bs-podseti/"
   ],
   "official": {
-    "checked": "2026-09-24",
+    "checked": "2026-12-08",
     "url": "https://edgecenter.ru",
     "facts": [
       {
@@ -69,6 +69,10 @@
       {
         "text": "Кредитный лимит 4 000 ₽: расходы списываются партиями, долги за месяц — 3 числа следующего",
         "url": "https://edgecenter.ru/knowledge-base/cloud/cloud-plans"
+      },
+      {
+        "text": "Цены облака: «от 2,34 ₽/час», поминутная оплата PAYG, готовых конфигураций с месячной ценой на странице нет",
+        "url": "https://edgecenter.ru/cloud"
       }
     ],
     "unavailable": "Главная edgecenter.ru отдаёт 403 и curl, и WebFetch; разделы /cloud и база знаний открылись. Правил про VPN не нашёл"
@@ -86,5 +90,6 @@
       "дешёвая нода: аванс 2 500 ₽ и корпоративные цены",
       "кто ждёт свежих подтверждений БС: последние из января"
     ]
-  }
+  },
+  "site": "https://edgecenter.ru"
 }

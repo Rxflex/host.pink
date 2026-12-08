@@ -1,10 +1,18 @@
 {
   "id": "turtleguard",
   "name": "TurtleGuard",
-  "aliases": ["Turtle Guard", "Turtle", "Туртл"],
+  "aliases": [
+    "Turtle Guard",
+    "Turtle",
+    "Туртл"
+  ],
   "site": "https://turtleguard.cloud/",
   "kind": "proxy",
-  "levels": [],
+  "levels": [
+    "L3",
+    "L4",
+    "L7"
+  ],
   "summary": "Анти-DDoS-сервис, в базе упоминается трижды: в списке цен на защиту, в разборе атаки «Ивана» 31.07.2026 и в сводке публичных обходов защиты. Спонсор host.pink; в карточке только факты из базы.",
   "ru_access": {
     "state": "unknown",
@@ -13,28 +21,90 @@
   "good_for": [],
   "avoid_for": [],
   "prices": [
-    { "text": "От 10 $", "date": "07.08.2026", "proof": "https://t.me/c/2941121338/1060389", "check": "confirmed", "check_note": "На сайте Basic 10 $/мес за 100 Мбит/с чистого трафика (24.09.2026)" }
+    {
+      "text": "От 10 $",
+      "date": "07.08.2026",
+      "proof": "https://t.me/c/2941121338/1060389",
+      "check": "confirmed",
+      "check_note": "На сайте Basic 10 $/мес за 100 Мбит/с чистого трафика (24.09.2026)"
+    },
+    {
+      "text": "Basic: 1 сайт, до 100 Мбит/с легитимного трафика, SLA 99% — 10 $/мес",
+      "date": "08.12.2026",
+      "proof": "https://turtleguard.cloud/",
+      "via": "сайт turtleguard.cloud",
+      "check": "confirmed"
+    },
+    {
+      "text": "Standart: до 250 Мбит/с, до 3 серверов, SLA 99,5% — 30 $/мес",
+      "date": "08.12.2026",
+      "proof": "https://turtleguard.cloud/",
+      "via": "сайт turtleguard.cloud",
+      "check": "confirmed"
+    }
   ],
   "pros": [
-    { "text": "Самый дешёвый из платных вариантов в списке цен на защиту (от 10 $)", "date": "07.08.2026", "proof": "https://t.me/c/2941121338/1060389", "check": "confirmed", "check_note": "Сайт подтверждает 10 $; дешевле входов DDoS-Guard, StormWall и Mitelis из того же списка" }
+    {
+      "text": "Самый дешёвый из платных вариантов в списке цен на защиту (от 10 $)",
+      "date": "07.08.2026",
+      "proof": "https://t.me/c/2941121338/1060389",
+      "check": "confirmed",
+      "check_note": "Сайт подтверждает 10 $; дешевле входов DDoS-Guard, StormWall и Mitelis из того же списка"
+    }
   ],
   "cons": [
-    { "text": "В чате сообщали о публично выложенных обходах защиты Turtle Guard; вектор — юзерагент Happ", "date": "19.08.2026", "proof": "https://t.me/c/2941121338/1145716", "check": "unverified", "check_note": "одно сообщение в базе, подтвердить нечем" }
+    {
+      "text": "В чате сообщали о публично выложенных обходах защиты Turtle Guard; вектор — юзерагент Happ",
+      "date": "19.08.2026",
+      "proof": "https://t.me/c/2941121338/1145716",
+      "check": "unverified",
+      "check_note": "одно сообщение в базе, подтвердить нечем"
+    }
   ],
   "timeline": [
-    { "date": "2026-07-31", "text": "DDoS «Ивана»: после фильтрации на pletx до Turtle доходил остаточный SYN ~200 Мбит/с с ~20 тыс. IP", "proof": "https://t.me/c/2941121338/1005651", "check": "unverified", "check_note": "Один разбор атаки в чате" },
-    { "date": "2026-08-19", "text": "Публично выложены обходы защиты Turtle Guard", "proof": "https://t.me/c/2941121338/1145716", "check": "unverified", "check_note": "одно сообщение в базе, подтвердить нечем" }
+    {
+      "date": "2026-07-31",
+      "text": "DDoS «Ивана»: после фильтрации на pletx до Turtle доходил остаточный SYN ~200 Мбит/с с ~20 тыс. IP",
+      "proof": "https://t.me/c/2941121338/1005651",
+      "check": "unverified",
+      "check_note": "Один разбор атаки в чате"
+    },
+    {
+      "date": "2026-08-19",
+      "text": "Публично выложены обходы защиты Turtle Guard",
+      "proof": "https://t.me/c/2941121338/1145716",
+      "check": "unverified",
+      "check_note": "одно сообщение в базе, подтвердить нечем"
+    }
   ],
   "official": {
-    "checked": "2026-09-24",
+    "checked": "2026-12-08",
     "url": "https://turtleguard.cloud",
     "facts": [
-      { "text": "Заявлено: Basic 10 $/мес (100 Мбит/с, 1 сайт, SLA 99%), Standart 30 $ (250 Мбит/с), Premium 80 $ (500 Мбит/с), Enterprise 200 $ (без лимита полосы), Free DNS 0 $", "url": "https://turtleguard.cloud/" },
-      { "text": "Заявлено: L3/L4 на nftables и SYN cookies, L7 на Coraza с OWASP CRS 4; подключение сменой NS или A-записи", "url": "https://turtleguard.cloud/" },
-      { "text": "В шапке «16 точек присутствия, 38 Тбит/с», но в списке 7 городов, трафик принимают 3: Франкфурт, Амстердам, Москва; остальные «в развёртке»", "url": "https://turtleguard.cloud/" },
-      { "text": "VPS от 6 $/мес (1 ГБ) с включённой защитой L3/L4; возврат за защиту и VPS 7 дней", "url": "https://turtleguard.cloud/" },
-      { "text": "В условиях использования: «Этот документ — каркас», до публичного запуска должен быть согласован с юристом; VPN/прокси в запретах не упомянуты", "url": "https://turtleguard.cloud/terms" },
-      { "text": "Оферта: цены в USD, оплата авансом на баланс; в реквизитах только название сервиса и почты, юрлицо не указано", "url": "https://turtleguard.cloud/offer" }
+      {
+        "text": "Заявлено: Basic 10 $/мес (100 Мбит/с, 1 сайт, SLA 99%), Standart 30 $ (250 Мбит/с), Premium 80 $ (500 Мбит/с), Enterprise 200 $ (без лимита полосы), Free DNS 0 $",
+        "url": "https://turtleguard.cloud/"
+      },
+      {
+        "text": "Заявлено: L3/L4 на nftables и SYN cookies, L7 на Coraza с OWASP CRS 4; подключение сменой NS или A-записи",
+        "url": "https://turtleguard.cloud/"
+      },
+      {
+        "text": "В шапке «16 точек присутствия, 38 Тбит/с», но в списке 7 городов, трафик принимают 3: Франкфурт, Амстердам, Москва; остальные «в развёртке»",
+        "url": "https://turtleguard.cloud/"
+      },
+      {
+        "text": "VPS от 6 $/мес (1 ГБ) с включённой защитой L3/L4; возврат за защиту и VPS 7 дней",
+        "url": "https://turtleguard.cloud/"
+      },
+      {
+        "text": "В условиях использования: «Этот документ — каркас», до публичного запуска должен быть согласован с юристом; VPN/прокси в запретах не упомянуты",
+        "url": "https://turtleguard.cloud/terms"
+      },
+      {
+        "text": "Оферта: цены в USD, оплата авансом на баланс; в реквизитах только название сервиса и почты, юрлицо не указано",
+        "url": "https://turtleguard.cloud/offer"
+      }
     ]
   },
   "review": {
@@ -46,7 +116,10 @@
       "сабка или кабинет на старте с бюджетом 10–30 $",
       "кто хочет попробовать дешёвый L7 с возвратом за 7 дней"
     ],
-    "against": ["критичные проекты без запасной защиты", "кому нужен договор с юрлицом"]
+    "against": [
+      "критичные проекты без запасной защиты",
+      "кому нужен договор с юрлицом"
+    ]
   },
   "sponsor": true,
   "data": "thin",

@@ -7,9 +7,12 @@
     "Selectel CDN"
   ],
   "group": "ru",
+  "site": "https://selectel.ru",
   "countries": [
     "RU",
-    "KZ"
+    "KZ",
+    "UZ",
+    "KE"
   ],
   "asn": [
     49505
@@ -49,6 +52,13 @@
       "proof": "https://t.me/c/2941121338/1168920",
       "check": "confirmed",
       "check_note": "11.08, 21.08 и 22.08: /24 по 900–1300 $"
+    },
+    {
+      "text": "Облачный сервер Standard Line — от 948,50 ₽/мес с НДС 22%, 3 ТБ трафика включено",
+      "date": "08.12.2026",
+      "proof": "https://selectel.ru/services/cloud/servers/",
+      "via": "сайт selectel.ru",
+      "check": "confirmed"
     }
   ],
   "good_for": [],
@@ -286,7 +296,7 @@
     "/baza/hronologiya/2026-08/"
   ],
   "official": {
-    "checked": "2026-09-24",
+    "checked": "2026-12-08",
     "url": "https://selectel.ru",
     "facts": [
       {
@@ -304,6 +314,10 @@
       {
         "text": "Облако: 3 региона, 6 зон доступности, 17 пулов",
         "url": "https://selectel.ru/services/cloud/servers/"
+      },
+      {
+        "text": "Локации: Санкт-Петербург, Москва, Новосибирск, Ташкент, Алматы, Найроби (Кения) — 4 страны, 6 регионов",
+        "url": "https://docs.selectel.ru/cloud/servers/about/locations/"
       }
     ]
   },

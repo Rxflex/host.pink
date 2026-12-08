@@ -24,6 +24,20 @@
       "proof": "https://t.me/c/2941121338/1041850",
       "check": "confirmed",
       "check_note": "На сайте 24.09: 1 vCPU/1 ГБ/10 ГБ NVMe — 59 ₽/мес, но канал 50 Мбит/с и 0,5 ТБ трафика"
+    },
+    {
+      "text": "IaaS Lite: 1 vCPU / 1 ГБ / 10 ГБ NVMe, 50 Мбит/с, 0,5 ТБ трафика — 59 ₽/мес",
+      "date": "08.12.2026",
+      "proof": "https://cloudcore.ru/",
+      "via": "сайт cloudcore.ru",
+      "check": "confirmed"
+    },
+    {
+      "text": "1 vCPU / 2 ГБ / 20 ГБ NVMe, 1000 Мбит/с, 1 ТБ трафика — 99 ₽/мес",
+      "date": "08.12.2026",
+      "proof": "https://cloudcore.ru/",
+      "via": "сайт cloudcore.ru",
+      "check": "confirmed"
     }
   ],
   "good_for": [],
@@ -53,7 +67,7 @@
     "/baza/platezhki/ekonomika-hostinga/"
   ],
   "official": {
-    "checked": "2026-09-24",
+    "checked": "2026-12-08",
     "url": "https://cloudcore.ru",
     "facts": [
       {

@@ -26,6 +26,20 @@
       "proof": "https://t.me/c/2941121338/337262",
       "check": "outdated",
       "check_note": "На сайте 24.09.2026 Core-1 Lite 1/1/30 NVMe — 4,99 €/мес, и все тарифы Out of Stock"
+    },
+    {
+      "text": "Core-1 Lite (Амстердам, Варшава): 1 vCPU / 1 ГБ / 30 ГБ NVMe, до 10 Гбит/с, безлимит — 4,99 €/мес",
+      "date": "08.12.2026",
+      "proof": "https://hostoff.net/vps",
+      "via": "сайт hostoff.net",
+      "check": "confirmed"
+    },
+    {
+      "text": "Core-1: 1 vCPU / 2 ГБ / 30 ГБ NVMe, до 10 Гбит/с — 5,98 €/мес",
+      "date": "08.12.2026",
+      "proof": "https://hostoff.net/vps",
+      "via": "сайт hostoff.net",
+      "check": "confirmed"
     }
   ],
   "good_for": [],
@@ -114,7 +128,7 @@
     "/baza/hronologiya/2026-08/"
   ],
   "official": {
-    "checked": "2026-09-24",
+    "checked": "2026-12-08",
     "url": "https://hostoff.net",
     "facts": [
       {
@@ -140,6 +154,10 @@
       {
         "text": "FUP: на безлимите загрузка порта выше 80% в среднем дольше 30 минут — повод для ограничений",
         "url": "https://hostoff.net/fair-usage-policy"
+      },
+      {
+        "text": "На 08.12.2026 обе локации (Netherlands DC1, Poland DC1) помечены In stock",
+        "url": "https://hostoff.net/vps"
       }
     ]
   },

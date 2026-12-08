@@ -10,7 +10,15 @@
   "group": "foreign",
   "site": "https://ufo.hosting",
   "countries": [
-    "NL"
+    "NL",
+    "AM",
+    "HK",
+    "IL",
+    "IN",
+    "KZ",
+    "RU",
+    "FI",
+    "FR"
   ],
   "asn": [
     33993
@@ -22,7 +30,22 @@
     "date": "24.09.2026",
     "proof": "https://ufo.hosting/vps-vds"
   },
-  "prices": [],
+  "prices": [
+    {
+      "text": "Naos (Россия): 1 vCore / 1 ГБ / 25 ГБ NVMe, порт до 10 Гбит/с без гарантии — 577 ₽/мес (со скидкой, без неё 640 ₽)",
+      "date": "08.12.2026",
+      "proof": "https://ufo.hosting/vps-vds",
+      "via": "сайт ufo.hosting",
+      "check": "confirmed"
+    },
+    {
+      "text": "Haedus (Россия): 2 vCore / 2 ГБ / 40 ГБ NVMe — 677 ₽/мес (со скидкой, без неё 750 ₽)",
+      "date": "08.12.2026",
+      "proof": "https://ufo.hosting/vps-vds",
+      "via": "сайт ufo.hosting",
+      "check": "confirmed"
+    }
+  ],
   "good_for": [],
   "avoid_for": [],
   "pros": [
@@ -102,7 +125,7 @@
     "/baza/hronologiya/2026-06/"
   ],
   "official": {
-    "checked": "2026-09-24",
+    "checked": "2026-12-08",
     "url": "https://ufo.hosting",
     "facts": [
       {
@@ -128,6 +151,10 @@
       {
         "text": "VPN и прокси в оферте прямо не упомянуты; она ссылается на отдельные «Правила пользования»",
         "url": "https://ufo.hosting/offer"
+      },
+      {
+        "text": "Локации VPS: Армения, Гонконг, Израиль, Индия, Казахстан, Россия, Финляндия, Франция; цены на странице показаны только для России",
+        "url": "https://ufo.hosting/vps-vds"
       }
     ]
   },

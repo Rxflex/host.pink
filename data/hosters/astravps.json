@@ -6,10 +6,13 @@
     "Астра"
   ],
   "group": "foreign",
-  "site": "",
+  "site": "https://astravps.co",
   "countries": [
     "DE",
-    "NL"
+    "NL",
+    "PL",
+    "EE",
+    "RU"
   ],
   "asn": [],
   "summary": "Хостер VPS в Германии (Франкфурт) и Нидерландах на EPYC 7713 и Ryzen 9950X с каналом до 10–25 Гбит/с. Отзывы смешанные: хвалят железо и нулевой steal, но действует FUP с жёстким шейпом, а в августе 2026 жаловались на списание денег без выдачи сервера.",
@@ -19,7 +22,22 @@
     "date": "13.08.2026",
     "proof": "https://t.me/c/2941121338/1108089"
   },
-  "prices": [],
+  "prices": [
+    {
+      "text": "NL-1 / DE-1 / PL-1 промо (Нидерланды, Германия, Польша): 1 vCPU / 1 ГБ / 10 ГБ NVMe, канал 200 Мбит/с — 250 ₽/мес",
+      "date": "08.12.2026",
+      "proof": "https://astravps.co/tariffs",
+      "via": "сайт astravps.co",
+      "check": "confirmed"
+    },
+    {
+      "text": "Стандарт (PL, NL, EE, DE, RU): 1 vCPU / 2 ГБ / 30 ГБ NVMe, общий канал — 500 ₽/мес",
+      "date": "08.12.2026",
+      "proof": "https://astravps.co/tariffs",
+      "via": "сайт astravps.co",
+      "check": "confirmed"
+    }
+  ],
   "good_for": [],
   "avoid_for": [],
   "pros": [
@@ -91,7 +109,7 @@
     "/baza/platezhki/ekonomika-hostinga/"
   ],
   "official": {
-    "checked": "2026-09-24",
+    "checked": "2026-12-08",
     "url": "https://astravps.co",
     "facts": [
       {
@@ -121,6 +139,10 @@
       {
         "text": "VPN в AUP не запрещён; запрещены open-relay/open-proxy для противоправной деятельности",
         "url": "https://astravps.co/aup"
+      },
+      {
+        "text": "Локации VPS: Польша, Нидерланды, Эстония, Германия, Россия; «Швейцария», «Швеция» и «Чехия» — только IP этих стран, сервер во Франкфурте",
+        "url": "https://astravps.co/tariffs"
       }
     ]
   },

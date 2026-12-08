@@ -12,7 +12,9 @@
   "group": "foreign",
   "site": "",
   "countries": [
-    "FI"
+    "FI",
+    "DE",
+    "PL"
   ],
   "asn": [
     215730
@@ -24,7 +26,22 @@
     "date": "04.08.2026",
     "proof": "https://t.me/c/2941121338/1037523"
   },
-  "prices": [],
+  "prices": [
+    {
+      "text": "RED-PROMO (Франкфурт): 1 ядро EPYC 7642 / 1 ГБ / 10 ГБ NVMe, 100 Мбит/с shared, без поддержки — 1 $/мес + 20 $ разово",
+      "date": "08.12.2026",
+      "proof": "https://h2.nexus/",
+      "via": "сайт h2.nexus",
+      "check": "confirmed"
+    },
+    {
+      "text": "WRED-8 / HRED-8 (Варшава, Хельсинки): 4 ядра Ryzen 7950X3D / 8 ГБ DDR5 / 120 ГБ NVMe, 10 Гбит/с shared — 24 $/мес",
+      "date": "08.12.2026",
+      "proof": "https://h2.nexus/",
+      "via": "сайт h2.nexus",
+      "check": "confirmed"
+    }
+  ],
   "good_for": [],
   "avoid_for": [],
   "pros": [],
@@ -104,7 +121,7 @@
     "/baza/tspu/hronologiya/"
   ],
   "official": {
-    "checked": "2026-09-24",
+    "checked": "2026-12-08",
     "url": "https://h2.nexus",
     "facts": [
       {
@@ -134,6 +151,10 @@
       {
         "text": "AS215730 — holder «H2NEXUS-AS H2NEXUS CLOUD SERVICES - FZCO», анонсируется (RIPEstat)",
         "url": "https://stat.ripe.net/data/as-overview/data.json?resource=AS215730"
+      },
+      {
+        "text": "Дедики E-2388G / 128 ГБ / 960 ГБ NVMe, 10 Гбит/с в Варшаве, Хельсинки и Франкфурте — 99 $/мес + 29 $ установка",
+        "url": "https://h2.nexus/"
       }
     ]
   },

@@ -75,7 +75,7 @@
     "/baza/hronologiya/2026-07/"
   ],
   "official": {
-    "checked": "2026-09-24",
+    "checked": "2026-12-08",
     "url": "https://cloud.ru",
     "facts": [
       {
@@ -93,6 +93,10 @@
       {
         "text": "В Free Tier на 24.09 — Object Storage, Container Apps, DNS и Managed BI; бесплатных виртуалок Compute в списке нет, ресурсы «исключительно для тестирования»",
         "url": "https://cloud.ru/offers/free-tier"
+      },
+      {
+        "text": "Готовые пресеты Evolution Compute (1 vCPU 10%/1 ГБ/30 ГБ NVMe и др.) без месячной цены — только калькулятор; девять ДЦ Tier III в России, адреса не публикуются",
+        "url": "https://cloud.ru/products/evolution-compute"
       }
     ]
   },

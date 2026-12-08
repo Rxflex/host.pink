@@ -20,7 +20,22 @@
     "date": "19.01.2026",
     "proof": "https://t.me/c/2941121338/183033"
   },
-  "prices": [],
+  "prices": [
+    {
+      "text": "VDS Прогрев (Россия): 1 vCPU / 1 ГБ / 15 ГБ SSD — 419 ₽/мес",
+      "date": "08.12.2026",
+      "proof": "https://firstvds.ru/products/vds_vps_hosting",
+      "via": "сайт firstvds.ru",
+      "check": "confirmed"
+    },
+    {
+      "text": "VDS Старт (Нидерланды, Казахстан): 1 vCPU / 2 ГБ / 40 ГБ NVMe — 899 ₽/мес",
+      "date": "08.12.2026",
+      "proof": "https://firstvds.ru/products/vps_vds_netherlands",
+      "via": "сайт firstvds.ru",
+      "check": "confirmed"
+    }
+  ],
   "good_for": [],
   "avoid_for": [],
   "pros": [
@@ -106,7 +121,7 @@
     "/baza/hronologiya/2026-07/"
   ],
   "official": {
-    "checked": "2026-09-24",
+    "checked": "2026-12-08",
     "url": "https://firstvds.ru",
     "facts": [
       {
@@ -128,6 +143,10 @@
       {
         "text": "Оплата картами Visa, Mastercard, Мир и через СБП",
         "url": "https://firstvds.ru/technology/sposoby-oplaty-uslug"
+      },
+      {
+        "text": "На главной: VPS/VDS в России, Нидерландах и Казахстане от 419 ₽/мес; VDS Старт в Амстердаме и Алматы — 899 ₽/мес",
+        "url": "https://firstvds.ru/"
       }
     ]
   },
@@ -144,5 +163,6 @@
       "любая VPN-нода или мост: запрещено п. 2.10 условий",
       "кто не делает бэкапы"
     ]
-  }
+  },
+  "site": "https://firstvds.ru"
 }

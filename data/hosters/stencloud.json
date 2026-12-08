@@ -5,9 +5,11 @@
     "Sten Cloud"
   ],
   "group": "foreign",
-  "site": "",
+  "site": "https://stencloud.net",
   "countries": [
-    "EE"
+    "EE",
+    "NL",
+    "DE"
   ],
   "asn": [
     197666
@@ -26,6 +28,27 @@
       "proof": "https://t.me/c/2941121338/1176503",
       "check": "unverified",
       "check_note": "Со слов поддержки хостера (23.08)"
+    },
+    {
+      "text": "NL-1 (Нидерланды): 1 vCPU / 1 ГБ / 10 ГБ NVMe, 200 Мбит/с — 2 €/мес",
+      "date": "08.12.2026",
+      "proof": "https://stencloud.net/",
+      "via": "сайт stencloud.net",
+      "check": "confirmed"
+    },
+    {
+      "text": "EE-1 (Эстония) / DE-1 (Германия): 1 vCPU / 1 ГБ / 10 ГБ NVMe, 200 Мбит/с — 3 €/мес",
+      "date": "08.12.2026",
+      "proof": "https://stencloud.net/",
+      "via": "сайт stencloud.net",
+      "check": "confirmed"
+    },
+    {
+      "text": "NL-2 (Нидерланды): 1 vCPU / 2 ГБ / 30 ГБ NVMe, сеть до 10 Гбит/с — 4 €/мес",
+      "date": "08.12.2026",
+      "proof": "https://stencloud.net/",
+      "via": "сайт stencloud.net",
+      "check": "confirmed"
     }
   ],
   "good_for": [],
@@ -84,15 +107,18 @@
     "/baza/hosting/prochee/"
   ],
   "official": {
-    "checked": "2026-09-24",
+    "checked": "2026-12-08",
     "url": "https://stencloud.net",
     "facts": [
       {
         "text": "AS197666 в RIPE записана на STENCLOUD LLC",
         "url": "https://stat.ripe.net/data/as-overview/data.json?resource=AS197666&sourceapp=host-pink"
+      },
+      {
+        "text": "Сайт снова работает; локации VPS: Нидерланды и Эстония (AMD EPYC 7713), Германия (Ryzen 9 9950X), NVMe и защита от DDoS на всех тарифах",
+        "url": "https://stencloud.net/"
       }
-    ],
-    "unavailable": "stencloud.net перенаправляет в Telegram-бота (t.me/StenCloudBot), stencloud.com и stencloud.ee не отвечают, поиск сайта не нашёл; тарифов и правил прочитать негде"
+    ]
   },
   "review": {
     "checked": "2026-09-24",

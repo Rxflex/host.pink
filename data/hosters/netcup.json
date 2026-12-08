@@ -6,9 +6,13 @@
     "netcup GmbH"
   ],
   "group": "foreign",
-  "site": "",
+  "site": "https://www.netcup.com",
   "countries": [
-    "AT"
+    "AT",
+    "DE",
+    "NL",
+    "US",
+    "SG"
   ],
   "asn": [
     197540
@@ -20,7 +24,22 @@
     "date": "04.07.2026",
     "proof": "https://t.me/c/2941121338/799426"
   },
-  "prices": [],
+  "prices": [
+    {
+      "text": "VPS 500 G12.5: 2 vCore / 4 ГБ / 64 ГБ SSD, трафик включён — 9,50 €/мес с НДС 19% при контракте на 12 месяцев",
+      "date": "08.12.2026",
+      "proof": "https://www.netcup.com/en/server/vps",
+      "via": "сайт netcup.com",
+      "check": "confirmed"
+    },
+    {
+      "text": "VPS 1000 G12.5: 4 vCore / 8 ГБ / 128 ГБ SSD, трафик включён — 16,68 €/мес с НДС 19% при контракте на 12 месяцев",
+      "date": "08.12.2026",
+      "proof": "https://www.netcup.com/en/server/vps",
+      "via": "сайт netcup.com",
+      "check": "confirmed"
+    }
+  ],
   "good_for": [],
   "avoid_for": [],
   "pros": [
@@ -118,7 +137,7 @@
     "/baza/tspu/detekt-fingerprint/"
   ],
   "official": {
-    "checked": "2026-09-24",
+    "checked": "2026-12-08",
     "url": "https://www.netcup.com",
     "facts": [
       {

@@ -6,8 +6,17 @@
     "DO"
   ],
   "group": "foreign",
-  "site": "",
-  "countries": [],
+  "site": "https://www.digitalocean.com",
+  "countries": [
+    "US",
+    "NL",
+    "SG",
+    "GB",
+    "DE",
+    "CA",
+    "IN",
+    "AU"
+  ],
   "asn": [
     14061
   ],
@@ -18,7 +27,22 @@
     "date": "21.08.2026",
     "proof": "https://t.me/c/2941121338/1159426"
   },
-  "prices": [],
+  "prices": [
+    {
+      "text": "Basic Droplet: 1 vCPU / 512 МиБ / 10 ГиБ SSD, 500 ГиБ трафика — 4 $/мес",
+      "date": "08.12.2026",
+      "proof": "https://www.digitalocean.com/pricing/droplets",
+      "via": "сайт digitalocean.com",
+      "check": "confirmed"
+    },
+    {
+      "text": "Basic Droplet: 1 vCPU / 1 ГиБ / 25 ГиБ SSD, 1000 ГиБ трафика — 6 $/мес",
+      "date": "08.12.2026",
+      "proof": "https://www.digitalocean.com/pricing/droplets",
+      "via": "сайт digitalocean.com",
+      "check": "confirmed"
+    }
+  ],
   "good_for": [],
   "avoid_for": [
     "нода"
@@ -76,7 +100,7 @@
     "/baza/hronologiya/2026-08/"
   ],
   "official": {
-    "checked": "2026-09-24",
+    "checked": "2026-12-08",
     "url": "https://www.digitalocean.com",
     "facts": [
       {
@@ -94,6 +118,10 @@
       {
         "text": "ToS п. 5.7: клиент не должен находиться в регионе под всеобъемлющими санкциями или быть в списках SDN/SSI",
         "url": "https://www.digitalocean.com/legal/terms-of-service-agreement"
+      },
+      {
+        "text": "Локации дроплетов: Нью-Йорк, Сан-Франциско, Атланта, Ричмонд, Канзас-Сити, Мемфис (США), Амстердам, Сингапур, Лондон, Франкфурт, Торонто, Бангалор, Сидней",
+        "url": "https://docs.digitalocean.com/platform/regional-availability/"
       }
     ]
   },

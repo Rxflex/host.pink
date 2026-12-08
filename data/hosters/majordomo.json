@@ -6,7 +6,9 @@
     "MajorDomo"
   ],
   "group": "ru",
-  "countries": [],
+  "countries": [
+    "RU"
+  ],
   "asn": [],
   "summary": "Российский хостер, у которого в подсети 178.250.240.0/22 были IP из белых списков; давал 30 ТБ бесплатного трафика.",
   "ru_access": {
@@ -22,6 +24,20 @@
       "proof": "https://t.me/c/2941121338/958657",
       "check": "unverified",
       "check_note": "Цена одного продавца на рынке"
+    },
+    {
+      "text": "VPS-1-RU Lite (Петербург): 1 CPU / 1 ГБ / 15 ГБ NVMe, 200 Мбит/с — 719 ₽/мес (629 ₽/мес при оплате на 2 года)",
+      "date": "08.12.2026",
+      "proof": "https://majordomo.ru/vps",
+      "via": "сайт majordomo.ru",
+      "check": "confirmed"
+    },
+    {
+      "text": "VPS-1.EU (Европа): 1 CPU / 1 ГБ / 30 ГБ NVMe — 1199 ₽/мес",
+      "date": "08.12.2026",
+      "proof": "https://majordomo.ru/vps",
+      "via": "сайт majordomo.ru",
+      "check": "confirmed"
     }
   ],
   "good_for": [],
@@ -59,7 +75,7 @@
     "/baza/hosting/bs-podseti/"
   ],
   "official": {
-    "checked": "2026-09-24",
+    "checked": "2026-12-08",
     "url": "https://majordomo.ru",
     "facts": [
       {
@@ -81,6 +97,10 @@
       {
         "text": "На главной: дата-центры Tier III в России и Европе",
         "url": "https://majordomo.ru/"
+      },
+      {
+        "text": "На 08.12.2026 тарифов EU Lite за 333 ₽ в списке нет; минимальный европейский VPS-1.EU — 1199 ₽ помесячно; RU-тарифы размещены в Петербурге",
+        "url": "https://majordomo.ru/vps"
       }
     ]
   },
@@ -97,5 +117,6 @@
       "публичному VPN: п.9 приложения №3",
       "тем, кому нужен гарантированный канал"
     ]
-  }
+  },
+  "site": "https://majordomo.ru"
 }

@@ -7,9 +7,10 @@
     "вдсина"
   ],
   "group": "ru",
-  "site": "",
+  "site": "https://vdsina.ru",
   "countries": [
-    "NL"
+    "NL",
+    "RU"
   ],
   "asn": [
     48282,
@@ -22,7 +23,29 @@
     "date": "08.06.2026",
     "proof": "https://t.me/c/2941121338/653866"
   },
-  "prices": [],
+  "prices": [
+    {
+      "text": "Стандарт (Москва/Амстердам): 4 core / 8 ГБ / 150 ГБ, 32 ТБ трафика, порт 1 Гбит/с — 2 400 ₽/мес (80 ₽/день); младших тарифов на vdsina.ru больше нет",
+      "date": "08.12.2026",
+      "proof": "https://vdsina.ru/pricing/standard",
+      "via": "сайт vdsina.ru",
+      "check": "confirmed"
+    },
+    {
+      "text": "Standard (Амстердам, vdsina.com): 1 core / 1 ГБ / 10 ГБ, 1 ТБ трафика, порт 10 Гбит/с — 2,10 $/мес",
+      "date": "08.12.2026",
+      "proof": "https://www.vdsina.com/pricing/standard",
+      "via": "сайт vdsina.com",
+      "check": "confirmed"
+    },
+    {
+      "text": "Standard (Амстердам, vdsina.com): 1 core / 2 ГБ / 40 ГБ, 32 ТБ трафика — 15,00 $/мес",
+      "date": "08.12.2026",
+      "proof": "https://www.vdsina.com/pricing/standard",
+      "via": "сайт vdsina.com",
+      "check": "confirmed"
+    }
+  ],
   "good_for": [],
   "avoid_for": [],
   "pros": [],
@@ -120,7 +143,7 @@
     "/baza/hronologiya/2026-06/"
   ],
   "official": {
-    "checked": "2026-09-24",
+    "checked": "2026-12-08",
     "url": "https://vdsina.ru",
     "facts": [
       {
@@ -142,6 +165,14 @@
       {
         "text": "Международный vdsina.com: от $2.10/мес, Амстердам, «10 Gbit/sec» на сервер",
         "url": "https://vdsina.com"
+      },
+      {
+        "text": "На 08.12.2026 в линейке «Стандарт» на vdsina.ru остался один тариф 4/8/150 за 2 400 ₽/мес; локации Москва и Амстердам",
+        "url": "https://vdsina.ru/pricing/standard"
+      },
+      {
+        "text": "vdsina.com: Standard от 2,10 $/мес (1/1/10, 1 ТБ), дата-центр в Амстердаме",
+        "url": "https://www.vdsina.com/pricing/standard"
       }
     ]
   },

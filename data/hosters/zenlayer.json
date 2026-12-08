@@ -10,7 +10,24 @@
   ],
   "group": "foreign",
   "site": "https://www.zenlayer.com",
-  "countries": [],
+  "countries": [
+    "US",
+    "BR",
+    "CO",
+    "CL",
+    "AR",
+    "HK",
+    "ID",
+    "MY",
+    "VN",
+    "SG",
+    "DE",
+    "TR",
+    "FR",
+    "PE",
+    "PH",
+    "SA"
+  ],
   "asn": [
     21859
   ],
@@ -49,7 +66,7 @@
     "/baza/hronologiya/2026-02/"
   ],
   "official": {
-    "checked": "2026-09-24",
+    "checked": "2026-12-08",
     "url": "https://www.zenlayer.com/",
     "facts": [
       {
@@ -75,6 +92,14 @@
       {
         "text": "AUP (редакция 16.09.2024) не упоминает VPN, прокси и Tor; запрещены вредоносный софт, мошенничество, DDoS и нарушение прав",
         "url": "https://www.zenlayer.com/acceptable-use-policy/"
+      },
+      {
+        "text": "Регионы Elastic Compute: Даллас, Вашингтон, Майами, Лос-Анджелес, Сан-Паулу, Богота, Сантьяго, Буэнос-Айрес, Лима, Гонконг, Джакарта, Куала-Лумпур, Хошимин, Ханой, Манила, Сингапур, Франкфурт, Стамбул, Марсель, Эр-Рияд",
+        "url": "https://docs.console.zenlayer.com/welcome/elastic-compute/location"
+      },
+      {
+        "text": "Готовых тарифов с ценой на сайте по-прежнему нет: цена видна только при заказе в zenConsole, калькулятор цифр без входа не показывает",
+        "url": "https://docs.console.zenlayer.com/welcome/pricing/virtual-machine-pricing"
       }
     ]
   },

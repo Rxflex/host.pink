@@ -11,6 +11,7 @@
     "VMware Cloud МТС"
   ],
   "group": "ru",
+  "site": "https://mws.ru",
   "countries": [
     "RU"
   ],
@@ -208,7 +209,7 @@
     "/baza/hronologiya/2026-08/"
   ],
   "official": {
-    "checked": "2026-09-24",
+    "checked": "2026-12-08",
     "url": "https://mws.ru",
     "facts": [
       {
@@ -226,6 +227,10 @@
       {
         "text": "На главной: своя облачная платформа в 7 регионах, отдельно VMware Cloud и CDN",
         "url": "https://mws.ru/"
+      },
+      {
+        "text": "MWS Cloud Platform: регионы ru-central1 и ru-siberia1 (тарифы ru-siberia1 с 05.11.2026); готовых конфигураций ВМ с месячной ценой нет — только поресурсная почасовая оплата с НДС 22%",
+        "url": "https://mws.ru/docs/cloud-platform/about/general/mws-cloud-platform-pricing.html"
       }
     ]
   },

@@ -9,11 +9,12 @@
     "waicor"
   ],
   "group": "foreign",
-  "site": "",
+  "site": "https://waicore.com",
   "countries": [
     "DE",
     "FI",
-    "RU"
+    "RU",
+    "PL"
   ],
   "asn": [],
   "summary": "Хостер с локациями в Германии, Финляндии и России. Осенью 2025 его хвалили в чате за РФ-локацию, на которой YouTube работал в 4K. В 2026 году подсети WaiCore несколько раз блокировали целиком, а в июле 2026, по сообщениям чата, РКН снёс пулы IP.",
@@ -37,6 +38,27 @@
       "proof": "https://t.me/c/2941121338/695795",
       "check": "unverified",
       "check_note": "Одно сообщение 15.06.2026"
+    },
+    {
+      "text": "RX1 (Франкфурт, Ryzen 9 9950X): 1 ядро / 2 ГБ / 30 ГБ, 100 ТБ трафика, порт 2,5 Гбит/с — 6 €/мес без НДС",
+      "date": "08.12.2026",
+      "proof": "https://waicore.com/vps/frankfurt",
+      "via": "сайт waicore.com",
+      "check": "confirmed"
+    },
+    {
+      "text": "RX1 (Варшава, Ryzen 9 9950X): 1 ядро / 2 ГБ / 25 ГБ, 100 ТБ трафика, порт 2,5 Гбит/с — 6 €/мес без НДС",
+      "date": "08.12.2026",
+      "proof": "https://waicore.com/vps/warsaw",
+      "via": "сайт waicore.com",
+      "check": "confirmed"
+    },
+    {
+      "text": "EP1/FEP1 (Франкфурт, Хельсинки, EPYC 9454): 1 ядро / 2 ГБ / 30 ГБ, 50 ТБ трафика, порт 2,5 Гбит/с — 8 €/мес без НДС",
+      "date": "08.12.2026",
+      "proof": "https://waicore.com/vps/helsinki",
+      "via": "сайт waicore.com",
+      "check": "confirmed"
     }
   ],
   "good_for": [],
@@ -208,7 +230,7 @@
     "/baza/hronologiya/2026-07/"
   ],
   "official": {
-    "checked": "2026-09-24",
+    "checked": "2026-12-08",
     "url": "https://waicore.com",
     "facts": [
       {
@@ -238,6 +260,10 @@
       {
         "text": "ToS п. 2.1.6: компания вправе запросить документы для KYC/AML по требованиям ОАЭ",
         "url": "https://waicore.com/policy/tos"
+      },
+      {
+        "text": "Локации VPS: Франкфурт (Германия), Хельсинки (Финляндия), Варшава (Польша); цены без НДС",
+        "url": "https://waicore.com/prices"
       }
     ]
   },
